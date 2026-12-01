@@ -591,7 +591,7 @@ These greatly depend on which parts you want to build.</p>
 Also, should the <code>Go</code> parts generally work without any additional installations as the maven build should automatically pull the required packages.</p>
 </div>
 <div class="paragraph">
-<p>In order to build all Java parts of <code>PLC4X</code> you are required to have at least <code>Java 11</code> installed on your machine.</p>
+<p>In order to build all Java parts of <code>PLC4X</code> you are required to have at least <code>Java 21</code> installed on your machine.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -600,7 +600,7 @@ Also, should the <code>Go</code> parts generally work without any additional ins
 <i class="fa icon-tip" title="Tip"></i>
 </td>
 <td class="content">
-We have tested the build with Java 11 up to Java 21 (Latest version at the time of writing this document).
+We have tested the build with Java 21 up to Java 24 (the versions the CI builds with).
 </td>
 </tr>
 </table>
@@ -611,7 +611,7 @@ We&#8217;ll probably fix them as soon as possible.
 However, in the past with Oracle&#8217;s new release strategy, there have been a few bumps on the road.</p>
 </div>
 <div class="paragraph">
-<p>Also will PLC4X build with any Maven version starting with <code>Maven 3.6.0</code>.</p>
+<p>PLC4X needs <code>Maven 4.0.0-rc-5</code> or newer (the build enforces it); the <code>Maven-Wrapper</code> (<code>./mvnw</code>) downloads that version for you.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>

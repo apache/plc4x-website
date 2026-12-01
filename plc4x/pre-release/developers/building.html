@@ -541,7 +541,7 @@ This is done by selecting so-called <code>Maven profiles</code>.
 More about these later down in this manual.</p>
 </div>
 <div class="paragraph">
-<p>For your convenience we also have provided a <code>Maven-Wrapper</code>, that should allow building of PLC4X with only <code>Java 11</code> or greater as requirement.</p>
+<p>For your convenience we also have provided a <code>Maven-Wrapper</code>, that should allow building of PLC4X with only <code>Java 21</code> or greater as requirement.</p>
 </div>
 </div>
 </div>
@@ -554,13 +554,13 @@ More about these later down in this manual.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>Java 11 JDK (or newer)</p>
+<p>Java 21 JDK (or newer)</p>
 </li>
 <li>
 <p>Git (Even if you are building the source distribution, the Kafka plugin seems to require a <code>git</code> executable being available on the systems <code>PATH</code>)</p>
 </li>
 <li>
-<p>Apache Maven (3.6.0 or newer) <strong>(Optional)</strong> (See next chapter)</p>
+<p>Apache Maven (4.0.0-rc-5 or newer) <strong>(Optional)</strong> (See next chapter)</p>
 </li>
 </ul>
 </div>
@@ -573,7 +573,7 @@ More about these later down in this manual.</p>
 <p>The so-called <code>Maven-Wrapper</code> is used by calling the Maven-Wrapper scripts <code>mvnw</code> (Mac &amp; Linux) or <code>mvnw.cmd</code> (Windows) instead of the default Maven commands <code>mvn</code> and <code>mvn.cmd</code>.</p>
 </div>
 <div class="paragraph">
-<p>These helpers ensure Maven is available in at least the version defined in <code>.mvn/maven-wrapper.properties</code>.
+<p>These helpers ensure Maven is available in at least the version defined in <code>.mvn/wrapper/maven-wrapper.properties</code>.
 If no suitable version can be found, it is automatically downloaded and installed alongside the project (So it doesn&#8217;t have to be downloaded every time and every project can have it&#8217;s own Maven version)</p>
 </div>
 <div class="paragraph">
@@ -628,7 +628,7 @@ But there is a lot of good documentation out there.</p>
 <p><code>with-python</code>: Builds all Python related modules</p>
 </li>
 <li>
-<p><code>update-code-generation</code>: Generates the generated code from the mspec definitions</p>
+<p><code>update-generated-code</code>: Generates the generated code from the mspec definitions</p>
 </li>
 </ul>
 </div>
