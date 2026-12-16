@@ -600,7 +600,9 @@ addresses only.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Lists the symbol table. Requires <code>load-symbol-and-data-type-tables</code>; with it disabled a
-browse request is answered with <code>UNSUPPORTED</code>.</p>
+browse request is answered with <code>UNSUPPORTED</code>. The Go driver takes a query: <code><strong></code>, or a pattern
+with <code></strong></code> and <code>?</code>, lists the matching symbols, and the address of a symbol or of one of its
+members selects that one. plc4j lists every symbol whatever the query.</p>
 </div></div></td>
 </tr>
 </tbody>
