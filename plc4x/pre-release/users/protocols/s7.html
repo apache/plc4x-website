@@ -553,9 +553,10 @@ require the Siemens ecosystem itself - SOFTNET OPC-DA/OPC-UA, the low-level SAPI
 or a DCS/SCADA product such as PCS7, Braumat or WinCC.</p>
 </div>
 <div class="paragraph">
-<p>The current stable release of the driver is 0.10.0 (2022-10-04). Community support is
-available on the PLC4X development list (<a href="mailto:dev@plc4x.apache.org">dev@plc4x.apache.org</a>); companies offering
-commercial support for PLC4X drivers are listed on the project website.</p>
+<p>The driver is released as part of PLC4X (see the <a href="../download.html" class="xref page">download page</a> for the
+current version). Community support is available on the PLC4X development list
+(<a href="mailto:dev@plc4x.apache.org">dev@plc4x.apache.org</a>); companies offering commercial support for PLC4X drivers are listed on
+the project website.</p>
 </div>
 </div>
 </div>
@@ -582,7 +583,7 @@ commercial support for PLC4X drivers are listed on the project website.</p>
 <p><code>read</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>C, Go and Java.</p>
+<p>C, C#, Go and Java.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -591,7 +592,7 @@ commercial support for PLC4X drivers are listed on the project website.</p>
 <p><code>write</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>C, Go and Java.</p>
+<p>C, C#, Go and Java.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -600,7 +601,7 @@ commercial support for PLC4X drivers are listed on the project website.</p>
 <p><code>subscribe</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Go and Java. Two independent flavors: cyclic (<code>CYC</code>) push of ordinary tags at a
+<p>C#, Go and Java. Two independent flavors: cyclic (<code>CYC</code>) push of ordinary tags at a
 requested interval, and alarm subscriptions (<code>ALM</code> for a live push feed, <code>QUERY:ALARM_S</code> /
 <code>QUERY:ALARM_8</code> for a one-shot fetch of what is currently buffered). Both ride the S7Comm
 "UserData" services that the driver probes for at connect time; a device that does not answer

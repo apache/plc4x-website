@@ -538,7 +538,7 @@ Modbus ASCII (<code>modbus-ascii</code>) - RTU and ASCII being the two wire form
 which despite the name can also be run over TCP or UDP.</p>
 </div>
 <div class="paragraph">
-<p>Modbus is the most widely used driver in PLC4X, with implementations in C, Go, Java and Python.</p>
+<p>Modbus is the most widely used driver in PLC4X, with implementations in C, C#, Go, Java and Python.</p>
 </div>
 </div>
 </div>
@@ -577,9 +577,9 @@ which despite the name can also be run over TCP or UDP.</p>
 <p><code>subscribe</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Java only, polling-emulated. Modbus has no push mechanism, so a subscription is a
-periodic read underneath, not a device-initiated notification. The Go driver does not
-subscribe.</p>
+<p>Java and C# only, polling-emulated. Modbus has no push mechanism, so a subscription is a
+periodic read underneath, not a device-initiated notification. The C, Go and Python drivers
+do not subscribe.</p>
 </div></div></td>
 </tr>
 </tbody>
@@ -620,7 +620,9 @@ instead of a host and port:</p>
 <div class="paragraph">
 <p>All three variants can also be run over <code>tcp</code> or <code>udp</code> - useful for talking to a serial-to-IP
 gateway or a simulator - by naming that transport explicitly, for example
-<code>modbus-rtu:tcp://127.0.0.1:5020</code>.</p>
+<code>modbus-rtu:tcp://127.0.0.1:5020</code>. For encrypted channels, the IP-based transports also come
+in <code>tls</code> and <code>tls-psk</code> flavors (e.g. <code>modbus-tcp:tls://127.0.0.1</code>), which default to port 802
+instead of 502; see the transport options in the tables below.</p>
 </div>
 </div>
 </div>
@@ -3433,8 +3435,7 @@ If the name-value-tag-options part is omitted, simply no configuration fine-tuni
 Java caps the plc4x-style address (<code>coil:</code>, <code>discrete-input:</code>, <code>input-register:</code>,
 <code>holding-register:</code>, <code>extended-register:</code>) at 9 digits; Go&#8217;s pattern is unbounded, so for
 example <code>coil:1234567890</code> is accepted by Go and rejected by Java. This page documents the
-Java syntax - see the modbus entry in the Java/Go address divergence report for this
-restructure.
+Java syntax.
 </td>
 </tr>
 </table>

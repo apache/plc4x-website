@@ -598,8 +598,11 @@ against.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The Go driver works over an unencrypted channel only (<code>security-policy=None</code>), does not browse,
-and does not chunk messages - a request or response that exceeds one chunk fails.</p>
+<p>The Go driver works over an unencrypted channel by default (<code>security-policy=None</code>); other
+security policies are refused unless the explicit <code>allow-unverified-security-policies=true</code>
+option is set, in which case server certificates and message signatures are still not verified.
+It does not browse, and it does not chunk messages - a request or response that exceeds one
+chunk is discarded.</p>
 </div>
 </div>
 </div>
@@ -1206,8 +1209,8 @@ change-of-state tags, whose sampling rate can exceed the publishing (cycle) inte
 <h2 id="_tag_addresses"><a class="anchor" href="#_tag_addresses"></a>Tag Addresses</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Addressing is implemented in Java. The Go driver works over an unencrypted channel only and does
-not browse. See the <a href="index.html" class="xref page">protocol support matrix</a> for what each
+<p>Addressing is implemented in Java. The Go driver works over an unencrypted channel by default
+and does not browse. See the <a href="index.html" class="xref page">protocol support matrix</a> for what each
 implementation does.</p>
 </div>
 <div class="sect2">
@@ -1594,8 +1597,9 @@ these - taking the minimum of the local receive and remote send buffer sizes, an
 minimum of the local send and remote receive buffer sizes.</p>
 </div>
 <div class="paragraph">
-<p>Usual values for <code>encoding.send-buffer-size</code> and <code>encoding.receive-buffer-size</code> on PLC devices
-remain at 8196 bytes.</p>
+<p>If the user has not set them, the client-side limits default to 65535 bytes each for
+<code>encoding.send-buffer-size</code> and <code>encoding.receive-buffer-size</code>, 2097152 bytes for
+<code>encoding.max-message-size</code>, and 64 for <code>encoding.max-chunk-count</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>

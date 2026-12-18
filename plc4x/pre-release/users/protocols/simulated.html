@@ -694,7 +694,7 @@ survive its close, and devices are not shared between connections.</p>
 </div>
 <div class="paragraph">
 <p>If the array-size part is omitted, the default size of <code>1</code> is assumed.
-If the data-type part is omitted, it defaults to STRING.</p>
+The data-type part is required - for example <code>STATE/bar:DINT</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -737,7 +737,7 @@ should only be used in conjunction with a persistent connection. Once the connec
 <h3 id="_alias"><a class="anchor" href="#_alias"></a>Alias</h3>
 <div class="paragraph">
 <p>Aliases are used to identify the different field addresses.
-They should only contain alpha-numeric and the full stop (.) character.
+They may only contain alphanumeric characters, the underscore (_) and the full stop (.) character.
 For readability and language specific technical purposes they should be less than 256 characters.</p>
 </div>
 </div>
@@ -803,6 +803,9 @@ For readability and language specific technical purposes they should be less tha
 <p>STRING (254 bytes)</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>The C driver is more limited: it accepts <code>INTEGER</code> and <code>STRING</code> only.</p>
 </div>
 </div>
 <div class="sect2">

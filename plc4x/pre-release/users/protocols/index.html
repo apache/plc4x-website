@@ -653,7 +653,7 @@ implementation&#8217;s driver manager - a protocol specification on its own is n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">KNXnet/IP</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon yellow"><i class="fa fa-exclamation"></i></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
@@ -661,7 +661,7 @@ implementation&#8217;s driver manager - a protocol specification on its own is n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Modbus (TCP/RTU/ASCII)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
@@ -701,7 +701,7 @@ implementation&#8217;s driver manager - a protocol specification on its own is n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">S7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
@@ -717,7 +717,7 @@ implementation&#8217;s driver manager - a protocol specification on its own is n
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SLMP (MELSEC)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon green"><i class="fa fa-check"></i></span></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="icon red"><i class="fa fa-times"></i></span></p></td>
@@ -782,7 +782,14 @@ driver keeps the IEC quality descriptors alongside each value, so a reading the 
 blocked, substituted or not-topical does not arrive looking like a good one.</p>
 </li>
 <li>
-<p><strong>KNXnet/IP</strong> (C#) is the only driver in plc4net and has not kept pace with the other implementations.</p>
+<p><strong>KNXnet/IP</strong> had a C# implementation in plc4net up to the 1.0.0 release; that driver was removed
+from <code>develop</code> shortly after the 1.0.0 release, so only Java and Go remain for it.</p>
+</li>
+<li>
+<p>The C# implementations of <strong>Modbus</strong>, <strong>S7</strong> and <strong>SLMP</strong> are newer than their counterparts:
+they support read, write and (polling- or natively) emulated subscriptions, but they are
+registered by scanning the driver assembly (or registering the driver explicitly) rather
+than being picked up automatically, and they have seen less field use.</p>
 </li>
 <li>
 <p><strong>OPC-UA</strong> (Go) reads, writes and subscribes over an unencrypted channel, but that is where it ends:

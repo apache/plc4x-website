@@ -603,7 +603,10 @@ try (PlcConnection plcConnection = PlcDriverManager.getDefault().getConnectionFa
 </div>
 <div class="paragraph">
 <p>In general, we will try to offer as many features as possible.
-So if a protocol doesn&#8217;t support subscription based communication it is our goal to simulate this by polling in the background, so it is transparent for the users (This simulation feature hasn&#8217;t been implemented yet though, but it&#8217;s on our roadmap).</p>
+So if a protocol doesn&#8217;t support subscription based communication it is our goal to simulate this by polling in the background, so it is transparent for the users.
+This is implemented by the polling-based subscription emulation layer (see the <code>plc4j-utils-subscription-emulation</code> module), which provides <code>CYCLIC</code> and <code>CHANGE_OF_STATE</code> subscriptions on top of plain reads.
+Since 1.0.0 it is used by the Modbus (TCP/RTU/ASCII), EtherNet/IP, AB-ETH, SLMP and UMAS drivers.
+<code>EVENT</code> subscriptions are not supported by the emulation layer, as they rely on explicit signals from the PLC.</p>
 </div>
 <div class="paragraph">
 <p>But there are some cases in which we can&#8217;t simulate or features are simply disabled intentionally:</p>
@@ -894,7 +897,7 @@ if (!plcConnection.getMetadata().isSubscribeSupported()) {
 </ul>
 </div>
 <div class="paragraph">
-<p>Therefore instead of using a normal <code>addItem</code> or <code>addTag</code> in newer versions, there are tree different methods as you can see in the following examples.</p>
+<p>Therefore instead of using a normal <code>addTag</code>/<code>addTagAddress</code> as for reading and writing, there are three different methods as you can see in the following examples.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -914,7 +917,7 @@ PlcSubscriptionRequest subscriptionRequest = builder.build();</pre>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The <code>addCyclicField</code>/<code>addCyclicTagAddress</code> method requires a third parameter <code>duration</code>.
+The <code>addCyclicTagAddress</code>/<code>addCyclicTag</code> methods require an additional <code>duration</code> parameter, which defines the polling interval.
 </td>
 </tr>
 </table>
@@ -936,7 +939,7 @@ So it is double important to check or iterate over the field names.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>for (String subscriptionName : response.getFieldNames()) {
+<pre>for (String subscriptionName : response.getTagNames()) {
     final PlcSubscriptionHandle subscriptionHandle = response.getSubscriptionHandle(subscriptionName);
     subscriptionHandle.register(plcSubscriptionEvent -&gt; {
         for (String tagName : plcSubscriptionEvent.getTagNames()) {
@@ -953,7 +956,7 @@ So it is double important to check or iterate over the field names.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-Here there currently is a double iteration over the field names, this will probably change soon.
+Each <code>PlcSubscriptionEvent</code> may only contain a subset of the subscribed tags, so always iterate over the event&#8217;s <code>getTagNames()</code> rather than assuming all tags are present.
 </td>
 </tr>
 </table>

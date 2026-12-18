@@ -546,12 +546,29 @@ Once we have decided that PLC4Py is in a position to release we will publish to 
 <div class="paragraph">
 <p>You now should be able to use PLC4Py in your application. A minimal example is shown below.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If you don&#8217;t have a real PLC at hand, see the <a href="#virtual-modbus.adoc" class="xref unresolved">Virtual Modbus PLC</a> page for how to set up a virtual Modbus slave to try this out against.
+</td>
+</tr>
+</table>
+</div>
 <div class="listingblock">
 <div class="content">
 <pre>import asyncio
+import logging
 from plc4py.PlcDriverManager import PlcDriverManager
+from plc4py.api.value.PlcValue import PlcResponseCode
 
-connection_string = "modbus://127.0.0.1:5020"
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+connection_string = "modbus://127.0.0.1:502"
 driver_manager = PlcDriverManager()
 
 async def communicate_with_plc():
@@ -590,7 +607,7 @@ asyncio.run(communicate_with_plc())</pre>
 <p>Discover Devices (Not yet available for PLC4Py)</p>
 </li>
 <li>
-<p>List resources in the PLC</p>
+<p>List resources in the PLC (browsing, currently only implemented by the UMAS driver in PLC4Py)</p>
 </li>
 <li>
 <p>Read data</p>
@@ -640,15 +657,30 @@ This is done by getting a <code>ReadRequestBuilder</code>:</p>
 # - Give the single item requested an alias name
 with connection.read_request_builder() as builder:
     builder.add_item("Random Tag 1", "4x00001[10]")
+    request1 = builder.build()
+
+with connection.read_request_builder() as builder:
     builder.add_item("Random Tag 2", "4x00011")
-    request = builder.build()</pre>
+    request2 = builder.build()</pre>
 </div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The Modbus driver currently only supports a single tag per request, so each tag gets its own request as shown above.
+</td>
+</tr>
+</table>
 </div>
 <div class="paragraph">
 <p>So, as you can see, you prepare a request, by adding tag addresses to the request and in the end by calling the <code>build</code> method.</p>
 </div>
 <div class="paragraph">
-<p>If you are using the <code>BrowseApi</code> you might also have been provided with <code>Tag</code> objects. In that case simply use <code>add_tag</code> and
+<p>If you already have <code>PlcTag</code> objects (for example from a browse response), you can also use <code>add_tag</code> to
 pass in the <code>PlcTag</code> object instead of the address string.</p>
 </div>
 <div class="paragraph">
@@ -657,10 +689,11 @@ pass in the <code>PlcTag</code> object instead of the address string.</p>
 <div class="listingblock">
 <div class="content">
 <pre>try:
-    response = await connection.execute(request)
-except TimeOutException:
+    response = await connection.execute(request1)
+    response = await connection.execute(request2)
+except asyncio.TimeoutError:
     # Handle timeout error
-except ...
+except Exception:
     # Handle all your other errors</pre>
 </div>
 </div>
@@ -675,19 +708,20 @@ an excception if there were problems.</p>
 <div class="listingblock">
 <div class="content">
 <pre>for tag_name in response.tag_names:
-    if response.tags[tag_name].response_code == PlcResponseCode.OK:
-        num_values: int = len(response.tags[tag_name].value)
+    tag = response.tags[tag_name]
+    if tag.response_code == PlcResponseCode.OK:
+        num_values: int = len(tag.value)
         # If it's just one element, output just one single line.
         if num_values == 1:
-            logger.info("Value[" + tag_name + "]: " + response.tags[tag_name].value)
+            logger.info(f"Value[{tag_name}]: {tag.value.value}")
         else:
             # If it's more than one element, output each in a single row.
-            logger.info("Value[" + tag_name + "]:")
-            for i in response.tags[tag_name].value.get_list():
-                logger.info(" - " + str(i))
+            logger.info(f"Value[{tag_name}]:")
+            for i in tag.value.get_list():
+                logger.info(f" - {i.value}")
     else:
-        # Something went wrong, to output an error message instead.
-        logger.error("Error[" + tag_name + "]: " + response.tags[tag_name].name())</pre>
+        # Something went wrong, so output an error message instead.
+        logger.error(f"Error[{tag_name}]: {tag.response_code.name}")</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -750,11 +784,11 @@ If this is <code>PlcResponseCode.OK</code>, everything is ok, however it could b
 <p>Assuming the return code was <code>OK</code>, we can continue accessing the data.</p>
 </div>
 <div class="paragraph">
-<p>As all PlcValue items support the len property, the user can check how many items of a given type are returned
-by calling len(response.tags[tag_name].value)</p>
+<p>As all PlcValue items support <code>len()</code>, the user can check how many items of a given type are returned
+by calling <code>len(response.tags[tag_name].value)</code></p>
 </div>
 <div class="paragraph">
-<p>You can then treat the values in the PlcList as a list using response.tags[tag_name].value.get_list()</p>
+<p>You can then treat the values in the PlcList as a list using <code>response.tags[tag_name].value.get_list()</code></p>
 </div>
 </div>
 <div class="sect2">
@@ -767,35 +801,50 @@ by calling len(response.tags[tag_name].value)</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>// Check if this connection support writing of data.
-if not plc_connection.is_write_supported():
-  logger.error("This connection doesn't support writing.")</pre>
+<pre># Check if this connection supports writing of data.
+if not connection.is_write_supported():
+    logger.error("This connection doesn't support writing.")</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>As soon as we are sure that we can write, we create a new <code>PlcWriteRequest.Builder</code>:</p>
+<p>As soon as we are sure that we can write, we create a new write request. The value types (such as <code>PlcINT</code> and <code>PlcList</code>)
+are available from <code>plc4py.spi.values.PlcValues</code>, for example via <code>from plc4py.spi.values.PlcValues import PlcINT, PlcList</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>// Create a new write request:
-// - Give the single item requested an alias name
-// - Pass in the data you want to write (for arrays, pass in a list of values)
+<pre># Create a new write request:
+# - Give the single item requested an alias name
+# - Pass in the data you want to write (for arrays, pass in a list of values)
 with connection.write_request_builder() as builder:
     builder.add_item("Random Tag 1", "4x00001[2]", PlcList([PlcINT(1), PlcINT(2)]))
+    request1 = builder.build()
+
+with connection.write_request_builder() as builder:
     builder.add_item("Random Tag 2", "4x00011", PlcINT(1))
-    request = builder.build()</pre>
+    request2 = builder.build()</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>The same way read requests are sent to the PLC by issuing the <code>execute</code> method on the request object:</p>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The Modbus driver currently only supports writing a single tag per request, so each tag gets its own write request as shown above.
+The same way read requests are sent to the PLC by issuing the <code>execute</code> method on the request object:
+</td>
+</tr>
+</table>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre>try:
-    response = await connection.execute(request)
-except TimeOutException:
+    response = await connection.execute(request1)
+    response = await connection.execute(request2)
+except asyncio.TimeoutError:
     # Handle timeout error
-except ...
+except Exception:
     # Handle all your other errors</pre>
 </div>
 </div>
@@ -806,10 +855,10 @@ except ...
 <div class="content">
 <pre>for tag_name in response.tag_names:
     if response.tags[tag_name].response_code == PlcResponseCode.OK:
-        logger.info("Value[" + tag_name + "]: updated");
+        logger.info(f"Value[{tag_name}]: updated")
     else:
-        # Something went wrong, to output an error message instead.
-        logger.error("Error[" + tag_name + "]: " + response.tags[tag_name].name())</pre>
+        # Something went wrong, so output an error message instead.
+        logger.error(f"Error[{tag_name}]: {response.tags[tag_name].response_code.name}")</pre>
 </div>
 </div>
 </div>

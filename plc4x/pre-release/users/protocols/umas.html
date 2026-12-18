@@ -534,7 +534,7 @@
 <p>This protocol is used by Schneider Electric PLCs such as the M340, M580 and the Quantum PLCs with the Unity firmware.</p>
 </div>
 <div class="paragraph">
-<p>This driver supports reading, writing and browsing of PLC tags.</p>
+<p>This driver supports reading, writing and browsing of PLC tags, plus a ping.</p>
 </div>
 <div class="paragraph">
 <p>The Data Dictionary needs to be enabled on the PLC.</p>
@@ -546,8 +546,8 @@
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The driver is available in Java and in Plc4Py. The tag address syntax differs slightly
-between the two; where that is the case it is called out below.
+The driver is available in Java, Go and Plc4Py. The tag address syntax differs
+slightly between the implementations; where that is the case it is called out below.
 </td>
 </tr>
 </table>
@@ -573,26 +573,38 @@ between the two; where that is the case it is called out below.
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p><code>read</code></p>
 </div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Java, Go and Python.</p>
+</div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p><code>write</code></p>
 </div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
-<p><code>browse</code></p>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Java, Go and Python.</p>
 </div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>browse</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Java, Go and Python.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p><code>ping</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Java and Go. The Python driver has no ping.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -601,8 +613,9 @@ between the two; where that is the case it is called out below.
 <p><code>subscribe</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Java, polling-emulated. Go, native - the Go driver&#8217;s subscriptions are not built on
-top of polling reads.</p>
+<p>Java and Go, both polling-emulated - UMAS has no native push mechanism, so a
+subscription is really a periodic read under the hood. The Python driver does not
+subscribe.</p>
 </div></div></td>
 </tr>
 </tbody>

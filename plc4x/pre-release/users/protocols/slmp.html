@@ -538,9 +538,10 @@ is used by Mitsubishi Electric MELSEC PLCs such as the iQ-R, iQ-F, Q and L serie
 <p>The driver communicates using binary 3E frames over TCP.</p>
 </div>
 <div class="paragraph">
-<p>Both the Go and Java drivers address the word devices D, W and R only. This is the
-driver&#8217;s deliberate scope, not an unfinished port: the bit devices (M, X, Y, B) and the
-wider MELSEC command set are not implemented in either language.</p>
+<p>Both the Go and Java drivers address the word devices D, W and R only. This is
+the drivers' deliberate scope, not an unfinished port: the bit devices (M, X, Y, B) and the
+wider MELSEC command set are not implemented in either language. The C# driver additionally
+accepts the bit devices M, X, Y and B, which require the <code>BOOL</code> type.</p>
 </div>
 </div>
 </div>
@@ -563,21 +564,30 @@ wider MELSEC command set are not implemented in either language.</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p><code>read</code></p>
 </div></div></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
-<p><code>write</code></p>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>C#, Go and Java.</p>
 </div></div></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top" colspan="2"><div class="content"><div class="paragraph">
-<p><code>subscribe</code> (polling-emulated only - SLMP has no native push mechanism, so a
-subscription is really a periodic read under the hood)</p>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>write</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>C#, Go and Java.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>subscribe</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>C#, Go and Java. Polling-emulated only - SLMP has no native push mechanism, so a
+subscription is really a periodic read under the hood.</p>
 </div></div></td>
 </tr>
 </tbody>
@@ -835,9 +845,10 @@ subscription is really a periodic read under the hood)</p>
 <h2 id="_tag_addresses"><a class="anchor" href="#_tag_addresses"></a>Tag Addresses</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Addressing is implemented in Go and Java. Both address the word devices D, W and R
-only. See the <a href="index.html" class="xref page">protocol support matrix</a> for what each
-implementation does.</p>
+<p>Addressing is implemented in C#, Go and Java. The Go and Java drivers address the
+word devices D, W and R only; the C# driver additionally accepts the bit devices M, X,
+Y and B (as <code>BOOL</code>). See the <a href="index.html" class="xref page">protocol support matrix</a> for
+what each implementation does.</p>
 </div>
 <div class="sect2">
 <h3 id="_general_format"><a class="anchor" href="#_general_format"></a>General Format</h3>
@@ -873,7 +884,8 @@ If no selection is given, a single element is assumed.</p>
 <div class="sect2">
 <h3 id="_devices"><a class="anchor" href="#_devices"></a>Devices</h3>
 <div class="paragraph">
-<p>The following word devices are supported:</p>
+<p>The following word devices are supported (the C# driver additionally accepts the
+bit devices M, X, Y and B, which require <code>BOOL</code>):</p>
 </div>
 <div class="ulist">
 <ul>
