@@ -528,7 +528,440 @@
 </aside>
 <article class="doc">
 <h1 class="page">Getting Started with C#</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This guide walks you through getting started with the <strong>C#</strong> implementation of Apache PLC4X, called <strong>PLC4NET</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Building and running the example program</p>
+</li>
+<li>
+<p>Writing your own application: the full lifecycle from registering the driver to reading data and shutting down</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>PLC4NET is a .NET class library (targeting .NET 8).
+It currently provides drivers for the <strong>modbus</strong>, <strong>s7</strong> and <strong>slmp</strong> protocols (see the <a href="../protocols/index.html" class="xref page">protocol documentation</a> for supported addresses and transports per driver).</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+PLC4NET is pre-release: there is no published package yet, so the example builds against a PLC4X source checkout, as shown below.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_how_plc4net_works_async_requests_on_a_connection"><a class="anchor" href="#_how_plc4net_works_async_requests_on_a_connection"></a>How PLC4NET works: async requests on a connection</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>PLC4NET follows the usual .NET style: read and write requests are asynchronous and you <code>await</code> their result, while establishing and closing the connection are plain synchronous calls.
+There is no central event loop you have to drive (unlike PLC4C): the connection works on its own threads and every request completes when the device answers.</p>
+</div>
+<div class="paragraph">
+<p>Two rules shape every program:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Drivers are registered explicitly.</strong> <code>PlcDriverManager.Instance</code> is a global registry that dispatches connection requests by the scheme of the connection string (<code>modbus-tcp://</code>, <code>s7://</code>, <code>slmp://</code>, &#8230;&#8203;). Register only the drivers your program needs; each driver brings the transports it supports with it.</p>
+</li>
+<li>
+<p><strong>Every tag has its own response code.</strong> A read or write request can carry several tags and each one succeeds or fails independently, so you check the response code per tag instead of assuming the whole request succeeded.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The .NET 8 SDK (or a compatible newer SDK)</p>
+</li>
+<li>
+<p>A PLC4X source checkout (the example builds against it; no Java or Maven needed)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quick_start_the_example"><a class="anchor" href="#_quick_start_the_example"></a>Quick start: the example</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The example program lives in the <a href="https://github.com/apache/plc4x-extras/tree/develop/plc4net/examples">plc4x-extras repository</a> under <code>plc4net/examples/</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>getting-started</code> — the full lifecycle of one Modbus TCP connection: register the driver, connect, read three tags of different data types, write one value, disconnect. Without arguments it starts its own Modbus device on a loopback socket, so it runs without any hardware.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To build and run it, clone both repositories and point the build at the PLC4X checkout:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">git clone https://github.com/apache/plc4x.git
+git clone https://github.com/apache/plc4x-extras.git
+export PLC4X_SOURCE_ROOT=/path/to/plc4x
+cd plc4x-extras/plc4net/examples/getting-started
 
+# Runs without any hardware (built-in loopback Modbus device)
+dotnet run --project getting-started.csproj
+
+# Needs a real Modbus TCP device (the IP is a placeholder, edit it to match your device)
+dotnet run --project getting-started.csproj -- modbus-tcp://192.168.23.30:502</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A run against the built-in device prints the values it reads and writes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Connected to modbus-tcp://127.0.0.1:53141?default-unit-identifier=1&amp;request-timeout-ms=3000
+  on = True  (coil:8)
+  count = -42  (holding-register:12:INT)
+  pi = 3.14  (holding-register:26:REAL)
+  wrote count = 17  (holding-register:12:INT)
+Disconnected</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The example ships with hardware-free tests (<code>test_example.py</code>) that run the built program against the built-in device and against a scripted Modbus TCP peer, so you can re-verify the output on your machine:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">dotnet build getting-started.csproj -c Release
+python3 test_example.py -v</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To check a specific driver against your own hardware, the <a href="https://github.com/apache/plc4x-extras/tree/develop/plc4net/tools">plc4x-extras repository</a> also carries the <code>modbus-verify</code> and <code>s7-verify</code> command line tools.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_writing_your_own_application"><a class="anchor" href="#_writing_your_own_application"></a>Writing your own application</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The listing below is <code>Program.cs</code> from the <code>getting-started</code> example project — the minimal complete PLC4NET application.
+It follows the same structure as the <code>getting-started</code> example from the quick start; that directory in the
+<a href="https://github.com/apache/plc4x-extras/tree/develop/plc4net/examples/getting-started">plc4x-extras repository</a> is the buildable source of this code.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The listing is one of the files of that project: it only compiles together with <code>LoopbackModbusDevice.cs</code> (the built-in loopback device) and the project file <code>getting-started.csproj</code>, which carries the references. Copying just this listing into a new project will not compile as-is.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The numbered steps in the comments are the full PLC4NET lifecycle:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Register the driver</strong> — only what your program needs. Each driver brings its transports with it.</p>
+</li>
+<li>
+<p><strong>Connect</strong> — the driver manager dispatches on the scheme of the connection string.</p>
+</li>
+<li>
+<p><strong>Build a read request</strong> — one entry per tag, in the standard PLC4X address format.</p>
+</li>
+<li>
+<p><strong>Execute the request</strong> — <code>await</code> the response.</p>
+</li>
+<li>
+<p><strong>Check and use</strong> — every tag in the response has its own response code.</p>
+</li>
+<li>
+<p><strong>Write</strong> — the same builder pattern, with one value per tag.</p>
+</li>
+<li>
+<p><strong>Disconnect</strong> — release the connection.</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-csharp hljs" data-lang="csharp">//
+// Licensed to the Apache Software Foundation (ASF) under one
+// or more contributor license agreements.  See the NOTICE file
+// distributed with this work for additional information regarding copyright ownership.
+// The ASF licenses this file to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//   https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+// WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+// License for the specific language governing permissions and limitations
+// under the License.
+//
+
+using System;
+using System.Globalization;
+using System.Threading.Tasks;
+using org.apache.plc4net;
+using org.apache.plc4net.api;
+using org.apache.plc4net.api.value;
+using org.apache.plc4net.drivers.modbus;
+using org.apache.plc4net.exceptions;
+using org.apache.plc4net.spi.drivers.messages;
+using org.apache.plc4net.spi.model.values;
+using org.apache.plc4net.spi.transports;
+using org.apache.plc4net.types;
+
+namespace org.apache.plc4net.examples.getting.started
+{
+    /// &lt;summary&gt;
+    /// The getting started example for PLC4NET: the full lifecycle of one
+    /// Modbus TCP connection — register the driver, connect, read, write,
+    /// disconnect.
+    ///
+    /// Without arguments it starts the built-in &lt;see cref="LoopbackModbusDevice"/&gt;
+    /// on a loopback socket, so it runs on any machine without hardware.
+    /// Pass a connection string to talk to a real device instead:
+    ///
+    ///   dotnet run --project getting-started.csproj -- modbus-tcp://192.168.23.30:502
+    /// &lt;/summary&gt;
+    public static class Program
+    {
+        public static async Task&lt;int&gt; Main(string[] args)
+        {
+            // Without a connection string, start the built-in device so the
+            // example runs without any hardware.
+            var device = args.Length == 0 ? new LoopbackModbusDevice() : null;
+            using var _ = device;
+
+            string connectionString;
+            if (device == null)
+            {
+                connectionString = args[0];
+            }
+            else
+            {
+                // Seed the device so the example prints the same values on every run.
+                device.Coils[7] = true;                 // coil 8
+                device.Registers[11] = unchecked((ushort)-42); // holding register 12, read as INT
+                device.Registers[25] = 0x4048;          // holding registers 26/27, read as REAL
+                device.Registers[26] = 0xF5C3;          // big-endian float 3.14
+                connectionString =
+                    $"modbus-tcp://127.0.0.1:{device.Port}?default-unit-identifier=1&amp;request-timeout-ms=3000";
+            }
+
+            try
+            {
+                return await RunAsync(connectionString);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"FAILED: {ex.Message}");
+                return 1;
+            }
+        }
+
+        /// &lt;summary&gt;The full PLC4NET lifecycle against one connection string.&lt;/summary&gt;
+        public static async Task&lt;int&gt; RunAsync(string connectionString)
+        {
+            // 1. Register the driver your program needs. The driver brings its
+            //    transports (tcp, udp, tls) with it; without this step the
+            //    connection fails with "No driver registered for protocol
+            //    'modbus-tcp'".
+            PlcDriverManager.Instance.RegisterDriver(new ModbusTcpDriver(new DefaultTransportManager()));
+
+            // 2. Connect. The driver manager picks the driver from the scheme
+            //    of the connection string (modbus-tcp://, s7://, slmp://, ...).
+            IPlcConnection connection;
+            try
+            {
+                connection = PlcDriverManager.Instance.GetConnection(connectionString);
+            }
+            catch (PlcConnectionException ex)
+            {
+                Console.Error.WriteLine($"FAILED to connect: {ex.Message}");
+                return 1;
+            }
+
+            Console.WriteLine($"Connected to {connectionString}");
+            // Release the connection on every exit path, not just success and
+            // unexpected exceptions: the read- and write-failure returns below
+            // would otherwise leave it open. Dispose() calls Close(), which is
+            // idempotent, so the explicit Close() below is safe as well.
+            using (connection)
+            {
+                try
+                {
+                    // 3. Build a read request and add one entry per tag. A tag is
+                    //    the PLC4X address in the form `address:datatype`.
+                    var tags = new[]
+                    {
+                        (Name: "on", Address: "coil:8"),
+                        (Name: "count", Address: "holding-register:12:INT"),
+                        (Name: "pi", Address: "holding-register:26:REAL"),
+                    };
+                    var readBuilder = connection.ReadRequestBuilder!;
+                    foreach (var tag in tags)
+                    {
+                        readBuilder.AddTagAddress(tag.Name, tag.Address);
+                    }
+
+                    // 4. Execute the read request and wait for the response.
+                    var readResponse = (DefaultPlcReadResponse)await readBuilder.Build().ExecuteAsync();
+
+                    // 5. Check the per-tag response code and print the values.
+                    foreach (var tag in tags)
+                    {
+                        if (readResponse.GetResponseCode(tag.Name) != PlcResponseCode.Ok)
+                        {
+                            Console.Error.WriteLine($"Read of {tag.Address} failed");
+                            return 1;
+                        }
+                        Console.WriteLine(
+                            $"  {tag.Name} = {Format(readResponse.GetValue(tag.Name)!)}  ({tag.Address})");
+                    }
+
+                    // 6. Write one value: build the write request, execute it,
+                    //    check the per-tag response code.
+                    var writeBuilder = connection.WriteRequestBuilder!;
+                    writeBuilder.AddTag("count", "holding-register:12:INT", (short)17);
+                    var writeResponse = (DefaultPlcWriteResponse)await writeBuilder.Build().ExecuteAsync();
+                    if (writeResponse.GetResponseCode("count") != PlcResponseCode.Ok)
+                    {
+                        Console.Error.WriteLine("Write of holding-register:12:INT failed");
+                        return 1;
+                    }
+                    Console.WriteLine("  wrote count = 17  (holding-register:12:INT)");
+
+                    // 7. Disconnect and release the connection. The
+                    //    using-scope around this method does the same on
+                    //    every other exit path, so the connection is
+                    //    released no matter how the run ends.
+                    connection.Close();
+                    return 0;
+                }
+                catch (Exception ex)
+                {
+                    // The using-scope above releases the connection; no need to
+                    // close it here again.
+                    Console.Error.WriteLine($"FAILED: {ex.Message}");
+                    return 1;
+                }
+                finally
+                {
+                    // Print on every exit path, so the output always shows
+                    // that the connection was released — including after a
+                    // read or write failure.
+                    Console.WriteLine("Disconnected");
+                }
+            }
+        }
+
+        private static string Format(IPlcValue value)
+        {
+            return value switch
+            {
+                PlcBOOL b =&gt; b.GetBool().ToString(CultureInfo.InvariantCulture),
+                PlcINT i =&gt; i.GetShort().ToString(CultureInfo.InvariantCulture),
+                PlcREAL r =&gt; r.GetFloat().ToString("0.##", CultureInfo.InvariantCulture),
+                _ =&gt; value.GetType().Name,
+            };
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A few notes on the details:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The tag addresses use the standard PLC4X format <code>address:datatype</code> — for the Modbus driver, <code>holding-register:12:INT</code> means holding register 12 read as a signed 16 bit integer. <code>REAL</code> spans two registers. The full address formats per protocol are documented on the <a href="../protocols/index.html" class="xref page">protocol pages</a>.</p>
+</li>
+<li>
+<p><code>PlcDriverManager.Instance</code> is a process-wide registry, so the driver registration (step 1) happens once; connecting later in the program or in another class uses the same manager.</p>
+</li>
+<li>
+<p>The per-tag response code is what you check in production code: one tag can fail (for example an address the device does not know) while the rest of the response succeeds.</p>
+</li>
+<li>
+<p>The per-tag values are accessed through the concrete response types <code>DefaultPlcReadResponse</code> / <code>DefaultPlcWriteResponse</code>, which the request execution returns.</p>
+</li>
+<li>
+<p><code>LoopbackModbusDevice</code>, the second file of the example, is a minimal Modbus TCP server on a loopback socket — a useful pattern when you want a stand-in for a device in your own tests.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_testing_without_hardware"><a class="anchor" href="#_testing_without_hardware"></a>Testing without hardware</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>getting-started</code> example runs without arguments against its built-in loopback Modbus device — use it for the full read/write example.</p>
+</li>
+<li>
+<p><code>modbus-tcp-sim</code> (in the <a href="https://github.com/apache/plc4x-extras/tree/develop/plc4net/tools">plc4x-extras repository</a>) runs a read-only Modbus TCP peer on loopback. Start it with <code>python3 modbus_tcp_sim.py 5502</code> and read one of its preconfigured addresses with the read-only <code>modbus-verify</code> tool (from the <code>plc4net/tools/modbus-verify</code> directory):</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">dotnet run --project modbus-verify.csproj -- 127.0.0.1 5502 1 holding-register:1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The tool prints a report with the raw frames and the value it read; holding register 1 is preconfigured to 4096. Because the sim only answers read functions, the example&#8217;s write would fail against it — use the built-in loopback device above for the full read/write example.</p>
+</div>
+</li>
+<li>
+<p>See the <a href="virtual-modbus.html" class="xref page">Virtual Modbus PLC</a> page for the project-wide option.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_where_to_go_next"><a class="anchor" href="#_where_to_go_next"></a>Where to go next</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="general-concepts.html" class="xref page">General concepts</a> — connection strings, tag addresses and the common parts of all PLC4X APIs</p>
+</li>
+<li>
+<p><a href="../protocols/index.html" class="xref page">Protocol documentation</a> — supported protocols, addresses and transports</p>
+</li>
+<li>
+<p><a href="https://github.com/apache/plc4x-extras/tree/develop/plc4net/examples">Example program</a> — the buildable source of the code on this page</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
 </article>
   </div>
 </main>
