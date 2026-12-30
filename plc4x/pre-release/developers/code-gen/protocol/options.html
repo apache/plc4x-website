@@ -536,7 +536,8 @@
 <div class="paragraph">
 <p>Status: <strong>pilot</strong>. Modbus (TCP, RTU, ASCII) generates its Java, Go, Python and C# configuration code, and
 what PLC4C has of it, from <code>modbus.options</code>; EtherNet/IP (<code>eip</code>, <code>logix</code>) generates its Java and Go code from
-<code>eip.options</code>; the other protocols and languages still declare their options by hand. This page describes
+<code>eip.options</code>; S7 its Java and Go code from <code>s7.options</code>, ADS from <code>ads.options</code>, and KNXnet/IP (<code>knxnet-ip</code>) from
+<code>knxnetip.options</code>; the other protocols and languages still declare their options by hand. This page describes
 what the parser and the generators implement; what later protocols will need is listed under <a href="#open">Decisions and follow-ups</a>.</p>
 </div>
 </div>
@@ -634,6 +635,7 @@ languages  := '[' 'languages' LANGUAGE+ ']'
 options    := '[' 'options' CODE ('extends' CODE)? ('default-transport' CODE)?
                   (presence | option | override | transport)* ']'
 presence   := '[' ('not-in' | 'only') LANGUAGE+ 'reason' STRING ']'
+            | '[' 'in' LANGUAGE 'default-transport' CODE 'reason' STRING ']'
 option     := '[' 'option' STRING type attribute* deviation* ']'
 type       := 'boolean' | 'int' | 'long' | 'double' | 'string' ('values' STRING+)? | 'file'
             | 'duration' | 'enum' NAME 'values' STRING+
@@ -670,8 +672,13 @@ language joins the list when its generator exists and its driver uses the genera
 <li>
 <p><code>[not-in &lt;languages&gt; reason '&#8230;&#8203;']</code> or <code>[only &lt;languages&gt; reason '&#8230;&#8203;']</code> says that a listed language does not
 have the driver at all (PLC4Py and PLC4C have no Modbus RTU or ASCII driver). Nothing is generated for it in
-that language, and no option or transport of the block may name that language in a deviation. The default
-transport has to be in every language that has the driver.</p>
+that language, and no option or transport of the block may name that language in a deviation.</p>
+</li>
+<li>
+<p><code>[in &lt;language&gt; default-transport &lt;code&gt; reason '&#8230;&#8203;']</code> gives one language a default transport of its own (S7:
+PLC4J connects through its <code>cotp</code> transport, PLC4Go speaks COTP inside the driver and connects over <code>tcp</code>). It
+must be a transport of the block that the language has, and not the shared default. The shared default has to
+be in every language that has the driver and has no default of its own.</p>
 </li>
 <li>
 <p><code>extends &lt;code&gt;</code> copies the options of another block, in their order. Transports are never inherited: which
@@ -858,7 +865,7 @@ value once, and a test proves that every value is mapped and nothing else is.</p
 </div>
 </div>
 <div class="sect2">
-<h3 id="_transport"><a class="anchor" href="#_transport"></a><code>transport</code></h3>
+<h3 id="transport-block"><a class="anchor" href="#transport-block"></a><code>transport</code></h3>
 <div class="paragraph">
 <p><code>[transport &lt;code&gt;]</code> says the driver supports a transport. <code>port</code> is the port used when the connection string
 names none (Java <code>getDefaultPort()</code> of the driver&#8217;s transport configuration, Go <code>defaultTcpPort</code>/<code>defaultUdpPort</code>).
@@ -868,9 +875,11 @@ has the driver has.</p>
 </div>
 <div class="paragraph">
 <p>The options of a transport itself (<code>tcp.connect-timeout-ms</code>, <code>serial.baud-rate</code>) belong to the transport and are
-not repeated here. Options a driver adds under a prefix (S7&#8217;s <code>cotp.remote-slot</code>, OPC UA&#8217;s
-<code>encoding.receive-buffer-size</code> behind <code>@ComplexConfigurationParameter</code>) are not part of the format yet: the
-protocol that is migrated first with them adds them (<a href="#open">Decisions and follow-ups</a>).</p>
+not repeated here. Options a driver adds to a transport&#8217;s configuration are written with the transport&#8217;s code
+as prefix (S7&#8217;s <code>cotp.remote-slot</code>): that is how a connection string names them, and no grammar is needed for
+it. A Java generator rule places them (<a href="#generated-java">Generated Java</a>); every other language reads them as driver options
+under the same name. OPC UA&#8217;s <code>encoding.receive-buffer-size</code> (behind <code>@ComplexConfigurationParameter</code>, a group
+under a prefix that is not a transport) is not part of the format yet (<a href="#open">Decisions and follow-ups</a>).</p>
 </div>
 <div class="paragraph">
 <p>The options shared by every driver (<code>allow-unsupported-transport</code>, the audit log&#8217;s <code>log.*</code>) are declared by the
@@ -1059,15 +1068,39 @@ declarations, reporting every contradiction at once; each problem is reported as
 of the options file) to <code>generate</code>; that needs a build-tools release and is not needed for the pilot.</p>
 </div>
 <div class="sect2">
-<h3 id="_generated_java"><a class="anchor" href="#_generated_java"></a>Generated Java</h3>
+<h3 id="generated-java"><a class="anchor" href="#generated-java"></a>Generated Java</h3>
 <div class="paragraph">
 <p>The output flavor <code>configuration</code> of the Java language output. Each driver&#8217;s classes go into the package the
 <code>configurationPackages</code> option names for its code (default <code>org.apache.plc4x.java.&lt;protocol&gt;.configuration</code>);
 Modbus keeps its packages <code>&#8230;&#8203;modbus.tcp.config</code>, <code>&#8230;&#8203;rtu.config</code> and <code>&#8230;&#8203;ascii.config</code>, so no class moves.
 The option <code>configurationClassNames</code> names a driver&#8217;s configuration class where it is not <code>&lt;Code&gt;Configuration</code>:
-EtherNet/IP keeps <code>EIPConfiguration</code>, which its drivers <code>eip</code> and <code>logix</code> share. Drivers that name the same class in
+EtherNet/IP keeps <code>EIPConfiguration</code>, which its drivers <code>eip</code> and <code>logix</code> share, and KNXnet/IP keeps
+<code>KnxNetIpConfiguration</code> (its code <code>knxnet-ip</code> gives <code>KnxnetIp</code>). The option <code>configurationClassPrefixes</code> names the
+prefix of a driver&#8217;s transport configuration classes and of its <code>&lt;Prefix&gt;Transports</code> class where it is not <code>&lt;Code&gt;</code>:
+KNXnet/IP keeps <code>KnxNetIpUdpTransportConfiguration</code>. Drivers that name the same class in
 the same package share it; it is generated once, and the generation fails when it would come out differently for one
-of them (an <code>override</code>, a deviation, another language list):</p>
+of them (an <code>override</code>, a deviation, another language list). Two more options keep the API of a hand-written class
+that had more than its options:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>configurationSuperclasses</code> names, by driver code, a hand-written class the generated configuration class extends.
+It holds what the specification cannot say. ADS: <code>AdsConfigurationBase</code> with <code>amsNetIdOf</code>, its converter and the
+deprecated <code>getTimeoutRequest()</code>, an alias of the generated <code>getRequestTimeout()</code>; they are reached through
+<code>AdsConfiguration</code> as before. KNXnet/IP: <code>KnxNetIpConfigurationBase</code> with the deprecated <code>getKnxprojFile()</code> and
+<code>setKnxprojFile()</code>, aliases of the generated <code>getKnxprojFilePath()</code> and <code>setKnxprojFilePath()</code>.</p>
+</li>
+<li>
+<p><code>configurationValueTypes</code> and <code>configurationConverters</code> give a <code>string</code> option (without values or default) a Java
+type and the <code>ConfigurationParameterConverter</code> that turns its text into it, both by option name; the field gets
+<code>@ParameterConverter</code>. ADS: <code>target-ams-net-id</code> and <code>source-ams-net-id</code> are <code>AmsNetId</code> objects, and the docs table
+keeps showing them as <code>STRUCT</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The generated classes are:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1083,7 +1116,12 @@ carries the list of values (<code>DEFAULT_PAYLOAD_BYTE_ORDER_VALUES</code>).</p>
 <li>
 <p><code>&lt;Code&gt;&lt;Base&gt;</code> for each transport, where <code>&lt;Base&gt;</code> is the simple name of the transport&#8217;s configuration class
 (<code>ModbusTcpPskTlsTransportConfiguration extends PskTlsTransportConfiguration</code>), with <code>getDefaultPort()</code> from
-<code>port</code>.</p>
+<code>port</code>. An option whose name starts with <code>&lt;transport&gt;.</code> for a transport the driver has in PLC4J becomes a
+field of this class, under the name without the prefix (<code>cotp.remote-slot</code> is <code>remoteSlot</code> of
+<code>S7CotpTransportConfiguration</code>), because <code>ConfigurationFactory</code> fills a transport&#8217;s configuration with the
+options under its prefix. The option <code>transportConfigurationBases</code> names a hand-written class the transport
+configuration extends instead of the transport&#8217;s own (S7: <code>AbstractS7CotpTransportConfiguration</code>, which
+derives the TSAPs from rack, slot and device group and declares their getters as abstract).</p>
 </li>
 <li>
 <p><code>&lt;Code&gt;Transports</code>: the default transport code, the supported transport codes (plus <code>test</code>, which every Java
@@ -1097,7 +1135,8 @@ driver&#8217;s <code>getDefaultTransportCode()</code>, <code>getSupportedTranspo
 <p>Because the annotations stay what they are, <code>ConfigurationFactory</code>, the runtime option metadata
 (<code>DriverBase.extractOptions</code>), the redaction of secrets, the unknown-option warning and the website table
 generation keep working unchanged: the regenerated Modbus website partials are byte-identical to the
-hand-written classes' ones. What changed in the Modbus driver: the hand-written configuration and transport
+hand-written classes' ones. Each field is initialized with its default, so a configuration created with <code>new</code>
+starts where <code>ConfigurationFactory</code> starts. What changed in the Modbus driver: the hand-written configuration and transport
 configuration classes are deleted, and <code>toString()</code> says <code>defaultUnitIdentifier</code> where it said <code>unitIdentifier</code>.</p>
 </div>
 </div>
@@ -1454,14 +1493,24 @@ change-of-state subscription every 1000 ms without an option, PLC4Go has no Modb
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">S7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cotp.local-device-group</code>, <code>cotp.remote-device-group</code> (Go hard-codes them);
-<code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go); <code>read-timeout-ms</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go; declared <code>not-in plc4go</code>).
+Go read neither device group nor <code>read-timeout-ms</code> before <code>s7.options</code>; it reads all three now</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdu-size</code>: both derive the COTP TPDU size from it (the smallest of 128 to 8192 bytes that
+holds it) and ask for that size minus 16 bytes; above 8192 Go finds no TPDU size and Java takes 8192, and an
+explicit <code>cotp.tpdu-size</code> (Java only) keeps <code>pdu-size</code> as it is (declared <code>in plc4go</code>); the default transport is <code>cotp</code> in Java and <code>tcp</code> in Go (declared <code>in plc4go
+default-transport</code>); ranges (<code>pdu-size</code> and the <code>max-amq-*</code> above 65535, <code>read-timeout-ms=0</code>) are refused by Go
+only, as for Modbus</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">scope</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cotp.local-rack</code>, <code>cotp.local-slot</code>, <code>cotp.remote-rack</code>, <code>cotp.remote-slot</code>: a transport option in Java,
-a driver option in Go, same names</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cotp.local-rack</code> and the other <code>cotp.*</code> options: a transport option in Java, a driver option in Go, same
+names. The COTP transport&#8217;s own options (<code>cotp.local-tsap</code>, <code>cotp.remote-tsap</code>, <code>cotp.tpdu-size</code>, &#8230;&#8203;) are only
+in Java and belong to a transport specification</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">EtherNet/IP</p></td>
@@ -1484,25 +1533,61 @@ enforce ranges yet)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>big-endian</code> on <code>logix</code>: both drivers always speak little-endian there</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">ADS</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceAmsNetId</code>, <code>sourceAmsPort</code>, <code>targetAmsNetId</code>, <code>targetAmsPort</code>, <code>requestTimeoutMs</code>,
-<code>loadSymbolAndDataTypeTables</code> (old camel-case names)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">KNXnet/IP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>knxproj-file-path</code>, <code>knxproj-password</code>: PLC4Go cannot read ETS project files (declared <code>not-in plc4go</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>traceEnabled</code>, read by the connection, not the configuration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>buildingKey</code> (hex, the key a browse authenticates at a device with): its camel-case name is not one the
+format can declare, so <code>Configuration.go</code> reads it by hand; renaming it to <code>building-key</code> is open. <code>traceEnabled</code>, as
+in every PLC4Go driver</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>load-symbol-and-data-type-tables</code>: Go also accepts <code>1</code>, <code>t</code>, <code>0</code>, <code>f</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> written as the layer&#8217;s name (<code>TUNNEL_RAW</code>) or with spaces around it: kept by hand with a
+deprecation warning</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>group-address-num-levels</code> (1..3), <code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J
+takes it (the generated Java does not enforce ranges yet)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> is read in any case in both (PLC4J failed on lower case); <code>nat-mode</code>, which only PLC4Go
+had, is in PLC4J too; PLC4Go refuses values it used to replace by the default, and takes only <code>true</code>/<code>false</code> for
+<code>nat-mode</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceAmsNetId</code>, <code>sourceAmsPort</code>, <code>targetAmsNetId</code>, <code>targetAmsPort</code>, <code>requestTimeoutMs</code>,
+<code>loadSymbolAndDataTypeTables</code> (old camel-case names, which PLC4J never read): kept by hand in <code>Configuration.go</code>
+with a deprecation warning, the camel-case one winning when both are given, as before</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>traceEnabled</code>, read by the connection, not the configuration (as in every PLC4Go driver)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">type</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source-ams-net-id</code>, <code>target-ams-net-id</code>: Java converts them with an <code>AmsNetId</code> converter; see <a href="#open">Decisions and follow-ups</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source-ams-net-id</code>, <code>target-ams-net-id</code>: a <code>string</code> in the specification; each language parses it by
+hand (six numbers from 0 to 255; PLC4J&#8217;s pattern allows one to three digits per octet, PLC4Go any number of digits,
+so <code>0001</code> is accepted only by PLC4Go)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>target-ams-port</code>, <code>source-ams-port</code> (0..65535), <code>max-data-type-table-depth</code> (1..65535),
+<code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
+ranges yet)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1533,9 +1618,11 @@ Then the Go clamping of <code>max-*-per-request</code> can give way to <code>ran
 hand-written ones (option <code>configurationPackages</code>), so no class moves.</p>
 </li>
 <li>
-<p><strong>Custom value types (ADS <code>AmsNetId</code>, Profinet&#8217;s device and GSD converters): planned.</strong> A type <code>custom NAME</code>,
-parsed by a hand-written helper per language as <code>[manual]</code> fields are in the mspec (<code>StaticHelper</code>), added when
-ADS is migrated.</p>
+<p><strong>Custom value types (ADS <code>AmsNetId</code>, Profinet&#8217;s device and GSD converters): no new type.</strong> ADS declares its net
+ids as <code>string</code>: the value is text in every language, and each language parses it by hand. Java keeps its
+<code>AmsNetId</code> field through the generator options <code>configurationValueTypes</code> and <code>configurationConverters</code>, so the
+format and the other generators needed no change. A <code>custom NAME</code> type, with a hand-written parser per language,
+is still possible should a protocol need the value parsed by generated code.</p>
 </li>
 </ol>
 </div>
@@ -1550,9 +1637,10 @@ ADS is migrated.</p>
 description.</p>
 </li>
 <li>
-<p><strong>Options under a prefix and old spellings.</strong> S7 needs driver options under its transport&#8217;s prefix
-(<code>cotp.remote-slot</code>), OPC UA a group of options under a prefix (<code>encoding.*</code>), ADS the old camel-case names Go
-still accepts (EtherNet/IP translates its four by hand until then). Each is added to the format, the parser and both generators by the protocol that is migrated with
+<p><strong>Options under a prefix and old spellings.</strong> OPC UA needs a group of options under a prefix that is not a
+transport (<code>encoding.*</code>), ADS the old camel-case names Go still accepts (EtherNet/IP translates its four and ADS
+its six by hand until then; S7&#8217;s options under its transport&#8217;s prefix need no grammar, see <a href="#transport-block"><code>transport</code></a>).
+Each is added to the format, the parser and both generators by the protocol that is migrated with
 it, so the format never describes what no generator does.</p>
 </li>
 <li>

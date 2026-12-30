@@ -823,7 +823,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>S7H dual-path only: interval between heartbeat ticks (in milliseconds). Each tick pings each inner connection so a standby disruption is detected within interval + ha-failover-timeout-ms. Lower values detect faster but generate more background traffic. Default 4000 (4s).</p>
+<p>S7H dual-path only: interval between heartbeat ticks (in milliseconds). Each tick pings each inner connection so a standby disruption is detected within interval + ha-failover-timeout-ms. Lower values detect faster but generate more background traffic. Default 4000 (4s).<br>
+Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is no heartbeat to pace</p>
 </div></div></td>
 </tr>
 <tr>
@@ -836,7 +837,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>S7H dual-path only: maximum time (in milliseconds) the wrapper waits for an operation on the active inner before swapping to the alternate. The same value is used as the per-tick ping timeout in the heartbeat. Lower values fail over faster but risk swapping on transient slow responses. Default 2000 (2s).</p>
+<p>S7H dual-path only: maximum time (in milliseconds) the wrapper waits for an operation on the active inner before swapping to the alternate. The same value is used as the per-tick ping timeout in the heartbeat. Lower values fail over faster but risk swapping on transient slow responses. Default 2000 (2s).<br>
+Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is nothing to fail over to</p>
 </div></div></td>
 </tr>
 <tr>
@@ -957,11 +959,11 @@ talking to.
 <p>INT</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>8192</p>
+<p>0</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>COTP PDU size for data transmission. Valid values: 128, 256, 512, 1024, 2048, 4096, 8192.</p>
+<p>COTP TPDU size the connection request asks for. Valid values: 128, 256, 512, 1024, 2048, 4096, 8192. 0 (not set): the driver chooses (S7 derives it from pdu-size), 8192 when it does not.</p>
 </div></div></td>
 </tr>
 <tr>

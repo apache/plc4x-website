@@ -710,7 +710,8 @@ connection string. The port defaults to <code>3671</code>:</p>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Path to the <code>knxproj</code> file. The default KNXnet/IP protocol doesn&#8217;t provide all the information needed to be able to fully decode the messages.</p>
+<p>Path to the <code>knxproj</code> file. The default KNXnet/IP protocol doesn&#8217;t provide all the information needed to be able to fully decode the messages.<br>
+Not available in plc4go: plc4go cannot read ETS project files</p>
 </div></div></td>
 </tr>
 <tr>
@@ -721,7 +722,8 @@ connection string. The port defaults to <code>3671</code>:</p>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Optional password needed to read the knxproj file.</p>
+<p>Optional password needed to read the knxproj file.<br>
+Not available in plc4go: plc4go cannot read ETS project files</p>
 </div></div></td>
 </tr>
 <tr>
@@ -771,6 +773,20 @@ The default is 3 levels. If the <code>knxproj-file-path</code> this information 
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Maximum time (in milliseconds) to wait for a reply during the KNXnet/IP search, connect and tunnelling exchanges.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nat-mode</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>BOOLEAN</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>false</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Use the NAT mode of KNXnet/IP: the requests name 0.0.0.0:0 as the client&#8217;s endpoint, so the gateway answers to the address and port they came from instead of the client&#8217;s local address. Needed when a NAT router sits between the client and the gateway.<br>
+<strong>Since: 1.1.0</strong></p>
 </div></div></td>
 </tr>
 <tr>
