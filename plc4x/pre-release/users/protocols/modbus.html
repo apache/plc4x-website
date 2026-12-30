@@ -795,6 +795,20 @@ Allowed values are: <br>
 </div></div></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>single-coil-write</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>BOOLEAN</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>false</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Write a single coil with function code 0x05 (write single coil) instead of 0x0F (write multiple coils), for devices that do not support 0x0F. A write of several coils still uses 0x0F (Defaults to false).<br>
+<strong>Since: 1.1.0</strong></p>
+</div></div></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock">Transport config options:</p></td>
 </tr>
 <tr>
@@ -1610,6 +1624,20 @@ Allowed values are: <br>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Maximum number of registers addressable in one request (Defaults to 125)<br>
 <strong>Since: 0.13.0</strong></p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>single-coil-write</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>BOOLEAN</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>false</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Write a single coil with function code 0x05 (write single coil) instead of 0x0F (write multiple coils), for devices that do not support 0x0F. A write of several coils still uses 0x0F (Defaults to false).<br>
+<strong>Since: 1.1.0</strong></p>
 </div></div></td>
 </tr>
 <tr>
@@ -2579,6 +2607,20 @@ Allowed values are: <br>
 </div></div></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>single-coil-write</code></p></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>BOOLEAN</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>false</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Write a single coil with function code 0x05 (write single coil) instead of 0x0F (write multiple coils), for devices that do not support 0x0F. A write of several coils still uses 0x0F (Defaults to false).<br>
+<strong>Since: 1.1.0</strong></p>
+</div></div></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top" colspan="5"><p class="tableblock">Transport config options:</p></td>
 </tr>
 <tr>
@@ -3425,6 +3467,60 @@ If the name-value-tag-options part is omitted, simply no configuration fine-tuni
 <div class="paragraph">
 <p>With this, can the default byte-order be overridden on a per-tag basis. If not provided the <code>default-payload-byte-order</code> from the connection string is used, or BIG_ENDIAN, if this is also not provided.</p>
 </div>
+<div class="paragraph">
+<p>A value wider than one register is laid out in one of four ways. Each byte order fixes two things
+at once: the order of the registers (most or least significant register first) and the order of
+the two bytes inside each register. For the 32-bit value <code>0x01020304</code> (bytes 1, 2, 3, 4) the
+registers on the wire are:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Byte order</th>
+<th class="tableblock halign-left valign-top">On the wire</th>
+<th class="tableblock halign-left valign-top">Register order</th>
+<th class="tableblock halign-left valign-top">Bytes inside a register</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BIG_ENDIAN</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x0102 0x0304</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">most significant first</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">big endian</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LITTLE_ENDIAN</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x0403 0x0201</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">least significant first</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">swapped</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BIG_ENDIAN_BYTE_SWAP</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x0201 0x0403</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">most significant first</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">swapped</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LITTLE_ENDIAN_BYTE_SWAP</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>0x0304 0x0102</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">least significant first</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">big endian</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A device that sends the least significant register first, each register as Modbus defines it
+(big endian), is read with <code>LITTLE_ENDIAN_BYTE_SWAP</code>, for example
+<code>holding-register:29:UDINT{byte-order: 'LITTLE_ENDIAN_BYTE_SWAP'}</code>. The same holds for 64-bit
+values: the four registers come in reverse order.</p>
+</div>
 <div class="admonitionblock caution">
 <table>
 <tr>
@@ -3890,6 +3986,9 @@ Note that this request is split into 2 sub requests in the Modbus protocol.</p>
 <p>0x15 (Write File Record)(Extended Register Write)</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>A write of exactly one coil is sent as 0x0F by the Java and Go drivers, and as 0x05 when the connection option <code>single-coil-write</code> is set. The C# driver always sends 0x05 for one coil and has no such option.</p>
 </div>
 </div>
 </div>

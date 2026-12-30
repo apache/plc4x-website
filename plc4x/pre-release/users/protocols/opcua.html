@@ -600,12 +600,40 @@ against.</p>
 <div class="paragraph">
 <p>The Go driver works over an unencrypted channel by default (<code>security-policy=None</code>); other
 security policies are refused unless the explicit <code>allow-unverified-security-policies=true</code>
-option is set, in which case server certificates and message signatures are still not verified.
-Because it cannot verify the server certificate a password is encrypted to, it refuses a
-connection with a <code>username</code> unless <code>allow-insecure-credentials=true</code> is set (then it logs a
-warning); anonymous access needs no option. It supports anonymous and username/password logins
-only. It does not browse, and it does not chunk messages - a request or response that exceeds one
-chunk is discarded.</p>
+option is set, in which case message signatures are still not verified. It verifies server
+certificates as described in <a href="#_certificate_verification">Certificate verification</a>, with these differences from Java:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>tls.trust-store</code> names a file of PEM or DER certificates, or a directory whose <code>.pem</code>, <code>.crt</code>,
+<code>.cer</code> and <code>.der</code> files are read (an OPC UA <code>trusted/certs</code> folder); <code>tls.trust-store-type</code> is <code>pem</code>
+(the default) or <code>der</code>. It does not read PKCS#12 or JKS stores, so <code>tls.trust-store-password</code> is
+not read: export the trusted certificates as PEM instead. Chains signed with SHA-1 are refused.</p>
+</li>
+<li>
+<p>On a channel with a security policy other than None it needs <code>server-certificate-file</code>: it does
+not take the server certificate from discovery.</p>
+</li>
+<li>
+<p>It does not compare the server&#8217;s host name or application URI with the certificate.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A <code>username</code> login sends the password encrypted to the server certificate of the CreateSession
+response, with the encryption algorithm of the security policy the server&#8217;s user token policy
+names (without one, the endpoint&#8217;s), as Java does. A user token policy with security policy None
+has the password sent unencrypted, which needs <code>allow-insecure-credentials=true</code>; Basic128Rsa15
+(RSA PKCS #1 v1.5) is not supported. Of several user token policies (of all endpoints for the
+address, whatever their security policy) the driver takes one it can encrypt the password with,
+then Basic128Rsa15, which fails the connection, then one with None. On a channel with
+security policy None the server certificate arrives unauthenticated, so the
+driver sends the password only when the certificate is trusted (<code>tls.trust-store</code>,
+<code>server-certificate-file</code>, or <code>tls.verify=false</code>); otherwise it refuses the connection unless
+<code>allow-insecure-credentials=true</code> is set (then it logs a warning). Anonymous access needs no option.
+It supports anonymous and username/password logins only. It does not browse, and it does not chunk
+messages - a request or response that exceeds one chunk is discarded.</p>
 </div>
 </div>
 </div>
@@ -1461,11 +1489,21 @@ relies on regular TLS checks (expiry date, certificate path etc.); it does not v
 specific parts such as the application URI.</p>
 </li>
 <li>
-<p><code>server-certificate-file</code> - pin trust to exactly that certificate. Only the certificate read
-from the configured file is trusted; a certificate learned over the unauthenticated discovery
-channel is never used as a trust anchor.</p>
+<p><code>server-certificate-file</code> - pin trust to exactly that certificate, within its validity period.
+Only the certificate read from the configured file is trusted; a certificate learned over the
+unauthenticated discovery channel is never used as a trust anchor.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>On a channel with a security policy other than None the secure channel is opened to one server
+certificate, the one of <code>server-certificate-file</code> (which such a channel needs). The certificate in the OpenSecureChannel response, the one in the CreateSession
+response and the one of the selected endpoint have to be that same certificate; another one fails
+the connection, also when the trust store would accept it. When the server&#8217;s certificate is
+replaced, update <code>server-certificate-file</code> too. The driver logs a warning when the certificate
+names neither the host the driver connects to nor the endpoint&#8217;s host (subject alternative names
+DNS and IP), or not the application URI of the server; such mismatches are common in OT networks
+and do not fail the connection.</p>
 </div>
 <div class="admonitionblock warning">
 <table>

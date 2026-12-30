@@ -665,6 +665,37 @@
 </div>
 </div>
 <div class="sect1">
+<h2 id="_rejected_testcases"><a class="anchor" href="#_rejected_testcases"></a>Rejected testcases</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A testsuite can also list input that the parser must refuse: a <code>rejected-testcase</code> has the <code>name</code>, the optional
+<code>description</code>, the <code>raw</code> input, the <code>root-type</code> and the optional <code>parser-arguments</code> of a testcase, but no <code>xml</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>  &lt;rejected-testcase&gt;
+    &lt;name&gt;COTP Connection Request with a header length beyond the packet&lt;/name&gt;
+    &lt;description&gt;The COTP header length (0x7f) announces parameters beyond the 22 bytes of the packet.&lt;/description&gt;
+    &lt;raw&gt;030000167fe00000000f00c2020100c1020311c0010a&lt;/raw&gt;
+    &lt;root-type&gt;TPKTPacket&lt;/root-type&gt;
+  &lt;/rejected-testcase&gt;</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The test passes when parsing ends with an error within 10 seconds (in Java a <code>BufferException</code>). It fails when
+the input parses into a message, when the parser throws an unchecked exception or an error (Java) or panics (Go),
+and when it neither returns nor fails in time. Use it for input that is malformed for every implementation (a
+count or length larger than the message, an element that consumes nothing, a value wider than its type allows),
+so that a parser fixed in one language shows up as a failing test in the others. Build the bytes from the mspec
+and say in the description what makes them malformed.</p>
+</div>
+<div class="paragraph">
+<p>The plc4j and plc4go truncation runners (<code>ParserTruncationTestsuiteRunner</code>, <code>RunParserTruncationTestsuite</code>)
+run these cases; the plc4c, plc4net and plc4py runners skip them for now.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_the_junit_runner"><a class="anchor" href="#_the_junit_runner"></a>The Junit runner</h2>
 <div class="sectionbody">
 <div class="paragraph">
