@@ -688,6 +688,23 @@ So when working with many connections or when using connections in loops (if for
 <p>So if you only need the connection in a code block, be sure to explicitly close it after usage.</p>
 </div>
 <div class="paragraph">
+<p>PLC4Go starts nothing when it is imported and catches no signal.
+Some drivers share an executor for their requests: it starts with the first request and stops once the connections, drivers and driver managers using it are closed.
+A program, or a library embedding PLC4Go, that shuts down without waiting for that stops it itself:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := plc4go.ShutdownSharedResources(ctx); err != nil {
+		fmt.Printf("PLC4Go did not stop in time: %s", err.Error())
+	}</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Requests still waiting for it fail; connections stay usable, and their next request starts the executor again.</p>
+</div>
+<div class="paragraph">
 <p>After this code block we should be in possession of a <code>connection</code> instance.</p>
 </div>
 <div class="paragraph">

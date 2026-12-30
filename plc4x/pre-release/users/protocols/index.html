@@ -795,13 +795,14 @@ registered by scanning the driver assembly (or registering the driver explicitly
 than being picked up automatically, and they have seen less field use.</p>
 </li>
 <li>
-<p><strong>OPC-UA</strong> (Go) connects, reads and writes scalar values and closes over an unencrypted channel
-(tested against the Eclipse Milo server), but that is where it ends: subscriptions do not work yet,
-only <code>securityPolicy=None</code> actually works, a <code>username</code> login needs a trusted server certificate
-(<code>tls.trust-store</code> or <code>server-certificate-file</code>, PEM or DER) or <code>allow-insecure-credentials=true</code>,
-browsing is not implemented, and messages are not
-chunked, so a request or response larger than a single chunk fails. The Java driver implements the
-six security policies, browsing and chunking.</p>
+<p><strong>OPC-UA</strong> (Go) connects, reads and writes values and closes over an unencrypted channel and
+with the security policies <code>Basic256Sha256</code>, <code>Aes128_Sha256_RsaOaep</code> and <code>Aes256_Sha256_RsaPss</code>,
+signed or signed and encrypted, and chunks messages (tested against the Eclipse Milo server), but
+subscriptions do not work yet, browsing is not implemented, <code>Basic128Rsa15</code> and <code>Basic256</code> are
+refused, the client key store is a PEM file (not PKCS#12 or JKS), and a <code>username</code> login over an
+unencrypted channel needs a trusted server certificate (<code>tls.trust-store</code> or
+<code>server-certificate-file</code>, PEM or DER) or <code>allow-insecure-credentials=true</code>. The Java driver
+implements the six security policies, subscriptions and browsing.</p>
 </li>
 <li>
 <p><strong>Open-Protocol</strong> (Java) is a skeleton that connects but implements no operations.</p>

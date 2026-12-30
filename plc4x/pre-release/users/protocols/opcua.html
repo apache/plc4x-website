@@ -566,7 +566,7 @@ against.</p>
 <p><code>read</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Reads the full range of supported PLC4X data types, in single and bulk requests. The Go driver reads values of the simple types, with security policy None.</p>
+<p>Reads the full range of supported PLC4X data types, in single and bulk requests. The Go driver reads values of the simple types.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -575,7 +575,7 @@ against.</p>
 <p><code>write</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Writes the full range of supported PLC4X data types, in single and bulk requests. The Go driver writes scalar values and arrays of the simple types, with security policy None.</p>
+<p>Writes the full range of supported PLC4X data types, in single and bulk requests. The Go driver writes scalar values and arrays of the simple types.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -601,10 +601,34 @@ against.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The Go driver works over an unencrypted channel by default (<code>security-policy=None</code>); other
-security policies are refused unless the explicit <code>allow-unverified-security-policies=true</code>
-option is set, in which case message signatures are still not verified. It verifies server
-certificates as described in <a href="#_certificate_verification">Certificate verification</a>, with these differences from Java:</p>
+<p>The Go driver works over an unencrypted channel by default (<code>security-policy=None</code>), and with
+the security policies <code>Basic256Sha256</code>, <code>Aes128_Sha256_RsaOaep</code> and <code>Aes256_Sha256_RsaPss</code> and
+<code>message-security</code> <code>SIGN_ENCRYPT</code> (the default) or <code>SIGN</code>: every message is signed, and encrypted
+with <code>SIGN_ENCRYPT</code>, every message received is verified, the session is signed both ways, and the
+channel is renewed with new keys. <code>Basic128Rsa15</code> and <code>Basic256</code> are refused: they need RSA
+PKCS #1 v1.5 encryption or SHA-1 signatures. <code>message-security=NONE</code> with a security policy is
+refused too, and <code>message-security</code> has no effect with <code>security-policy=None</code>, as in Java. RSA
+keys smaller than 2048 bits are refused. <code>allow-unverified-security-policies</code> has no effect any more. A secured channel is
+opened only to a server certificate known in advance, <code>server-certificate-file</code>. Messages larger
+than a chunk are sent and received in several chunks within the limits the server and the driver
+agree on, with any security policy. <code>channel-lifetime-ms</code> and <code>min-channel-lifetime-ms</code> are read as
+in Java.</p>
+</div>
+<div class="paragraph">
+<p>The client certificate and its key come from <code>tls.keystore</code>, which in Go is a PEM file with the
+certificate, the certificates that issued it, and its RSA private key (PKCS #1 or PKCS #8),
+unencrypted: Go does not read PKCS#12 or JKS stores, so <code>tls.keystore-type</code> and
+<code>tls.keystore-password</code> are not read, and an encrypted key is refused - keep the file readable by
+the application only. To convert a PKCS#12 store:
+<code>openssl pkcs12 -in client.p12 -nodes -out client.pem</code>. Without <code>tls.keystore</code> the driver
+generates a self-signed certificate (2048-bit RSA): with <code>cert-directory</code> it is kept there as
+<code>plc4x-opcua-client.pem</code> (readable by the owner only) and used again on the next connect, so the
+server can be told to trust it once; without it, a new one is generated for each connection. The
+server has to trust the client certificate.</p>
+</div>
+<div class="paragraph">
+<p>It verifies server certificates as described in <a href="#_certificate_verification">Certificate verification</a>, with these
+differences from Java:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -634,8 +658,7 @@ security policy None the server certificate arrives unauthenticated, so the
 driver sends the password only when the certificate is trusted (<code>tls.trust-store</code>,
 <code>server-certificate-file</code>, or <code>tls.verify=false</code>); otherwise it refuses the connection unless
 <code>allow-insecure-credentials=true</code> is set (then it logs a warning). Anonymous access needs no option.
-It supports anonymous and username/password logins only. It does not browse, and it does not chunk
-messages - a request or response that exceeds one chunk is discarded.</p>
+It supports anonymous and username/password logins only, and it does not browse.</p>
 </div>
 </div>
 </div>
