@@ -603,6 +603,11 @@ are neither signed nor encrypted. Passwords still have to be sent encrypted over
 trusted user certificate. Set it to <code>false</code> to accept anonymous sessions, which can read and write every configured tag.</p>
 </li>
 <li>
+<p><strong>bindAddress:</strong> the address every endpoint binds to. Defaults to <code>0.0.0.0</code> (all interfaces); <code>127.0.0.1</code> accepts
+local clients only. The command line option <code>-b</code> / <code>--bind-address</code> takes precedence. The server does not start
+when it cannot bind to the address.</p>
+</li>
+<li>
 <p><strong>tcpPort:</strong> this can be used to change the opc.tcp port.</p>
 </li>
 <li>

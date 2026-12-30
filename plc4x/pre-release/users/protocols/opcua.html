@@ -612,8 +612,7 @@ certificates as described in <a href="#_certificate_verification">Certificate ve
 not read: export the trusted certificates as PEM instead. Chains signed with SHA-1 are refused.</p>
 </li>
 <li>
-<p>On a channel with a security policy other than None it needs <code>server-certificate-file</code>: it does
-not take the server certificate from discovery.</p>
+<p><code>discovery</code> defaults to <code>false</code>.</p>
 </li>
 <li>
 <p>It does not compare the server&#8217;s host name or application URI with the certificate.</p>
@@ -625,8 +624,8 @@ not take the server certificate from discovery.</p>
 response, with the encryption algorithm of the security policy the server&#8217;s user token policy
 names (without one, the endpoint&#8217;s), as Java does. A user token policy with security policy None
 has the password sent unencrypted, which needs <code>allow-insecure-credentials=true</code>; Basic128Rsa15
-(RSA PKCS #1 v1.5) is not supported. Of several user token policies (of all endpoints for the
-address, whatever their security policy) the driver takes one it can encrypt the password with,
+(RSA PKCS #1 v1.5) is not supported. Of several user token policies (of the endpoints for the
+address with the security policy and message security mode of the channel, as in Java) the driver takes one it can encrypt the password with,
 then Basic128Rsa15, which fails the connection, then one with None. On a channel with
 security policy None the server certificate arrives unauthenticated, so the
 driver sends the password only when the certificate is trusted (<code>tls.trust-store</code>,
@@ -1632,14 +1631,15 @@ to sign with; the driver refuses such an endpoint rather than sending an unverif
 <div class="sect3">
 <h4 id="_negotiation_procedure"><a class="anchor" href="#_negotiation_procedure"></a>Negotiation procedure</h4>
 <div class="paragraph">
-<p>Depending on the settings, the driver might or might not attempt to discover endpoints from the
-remote server. When the <code>discovery</code> option is set to <code>true</code>, the driver looks up the server
-certificate through a connection attempt. The discovery option also enables checks of server
-endpoints for matching security settings.</p>
-</div>
-<div class="paragraph">
-<p>Once initial discovery is completed and the driver finds an endpoint matching its security
-settings, it launches a second connection attempt which switches to the configured security mode.</p>
+<p>Depending on the settings, the driver might or might not discover the endpoints of the remote
+server. With the <code>discovery</code> option set to <code>true</code> and a security policy other than None (in Go:
+Basic256Sha256), the driver opens the secure channel to the certificate of
+<code>server-certificate-file</code>, asks the server for its endpoints on that channel and checks that one
+of them has the security policy and message security mode of the connection and names no other
+certificate. It then creates the session on the same channel. With security policy None there is
+no discovery. Such a channel needs <code>server-certificate-file</code>, with or without discovery: a
+certificate learned from the server it is meant to authenticate cannot establish trust in that
+server, so without the file the connection fails.</p>
 </div>
 <div class="paragraph">
 <p>Each connection attempt made by the driver uses the limits described in the connection string
