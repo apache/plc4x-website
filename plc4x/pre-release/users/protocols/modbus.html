@@ -720,7 +720,8 @@ instead of 502; see the transport options in the tables below.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Default timeout for all types of requests.</p>
+<p>Default timeout for all types of requests.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet</p>
 </div></div></td>
 </tr>
 <tr>
@@ -733,7 +734,8 @@ instead of 502; see the transport options in the tables below.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Unit-identifier or slave-id that identifies the target PLC (On RS485 multiple Modbus Devices can be listening). Defaults to 1.</p>
+<p>Unit-identifier or slave-id that identifies the target PLC (On RS485 multiple Modbus Devices can be listening). Defaults to 1.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet</p>
 </div></div></td>
 </tr>
 <tr>
@@ -746,7 +748,9 @@ instead of 502; see the transport options in the tables below.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Simple address, that the driver will use to check, if the connection to a given device is active (Defaults to reading holding-register 1).</p>
+<p>Simple address, that the driver will use to check, if the connection to a given device is active (Defaults to reading holding-register 1).<br>
+Not available in plc4py: plc4py connections have no ping yet<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet</p>
 </div></div></td>
 </tr>
 <tr>
@@ -766,6 +770,7 @@ Allowed values are: <br>
  - BIG_ENDIAN_BYTE_SWAP<br>
  - LITTLE_ENDIAN_BYTE_SWAP<br>
 <br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet<br>
 <strong>Since: 0.13.0</strong></p>
 </div></div></td>
 </tr>
@@ -780,6 +785,8 @@ Allowed values are: <br>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Maximum number of coils addressable in one request (Defaults to 2000)<br>
+Not available in plc4py: plc4py reads one tag per request and has no read optimizer yet, which is what this limit bounds<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet<br>
 <strong>Since: 0.13.0</strong></p>
 </div></div></td>
 </tr>
@@ -794,6 +801,8 @@ Allowed values are: <br>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Maximum number of registers addressable in one request (Defaults to 125)<br>
+Not available in plc4py: plc4py reads one tag per request and has no read optimizer yet, which is what this limit bounds<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet<br>
 <strong>Since: 0.13.0</strong></p>
 </div></div></td>
 </tr>
@@ -808,6 +817,7 @@ Allowed values are: <br>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Write a single coil with function code 0x05 (write single coil) instead of 0x0F (write multiple coils), for devices that do not support 0x0F. A write of several coils still uses 0x0F (Defaults to false).<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet<br>
 <strong>Since: 1.1.0</strong></p>
 </div></div></td>
 </tr>
@@ -3991,7 +4001,7 @@ Note that this request is split into 2 sub requests in the Modbus protocol.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>A write of exactly one coil is sent as 0x0F by the Java and Go drivers, and as 0x05 when the connection option <code>single-coil-write</code> is set. The C# driver always sends 0x05 for one coil and has no such option.</p>
+<p>A write of exactly one coil is sent as 0x0F by the Java, Go, Python and C# drivers, and as 0x05 when the connection option <code>single-coil-write</code> is set.</p>
 </div>
 </div>
 </div>
