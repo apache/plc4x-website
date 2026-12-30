@@ -536,8 +536,11 @@
 <div class="paragraph">
 <p>Status: <strong>pilot</strong>. Modbus (TCP, RTU, ASCII) generates its Java, Go, Python and C# configuration code, and
 what PLC4C has of it, from <code>modbus.options</code>; EtherNet/IP (<code>eip</code>, <code>logix</code>) generates its Java and Go code from
-<code>eip.options</code>; S7 its Java and Go code from <code>s7.options</code>, ADS from <code>ads.options</code>, and KNXnet/IP (<code>knxnet-ip</code>) from
-<code>knxnetip.options</code>; the other protocols and languages still declare their options by hand. This page describes
+<code>eip.options</code>; S7 its Java, Go and C# code, and what PLC4C has of it, from <code>s7.options</code>, ADS from <code>ads.options</code>,
+KNXnet/IP (<code>knxnet-ip</code>) from <code>knxnetip.options</code>, SLMP, UMAS, AB-ETH and Firmata from <code>slmp.options</code>,
+<code>umas.options</code>, <code>ab-eth.options</code> and <code>firmata.options</code>, C-Bus from <code>c-bus.options</code>, BACnet/IP (<code>bacnet-ip</code>) from
+<code>bacnetip.options</code> and IEC 60870-5-104 from <code>iec-60870-5-104.options</code>; the other protocols and languages still
+declare their options by hand. This page describes
 what the parser and the generators implement; what later protocols will need is listed under <a href="#open">Decisions and follow-ups</a>.</p>
 </div>
 </div>
@@ -591,6 +594,12 @@ protocols/modbus/src/main/resources/protocols/modbus/modbus.options</pre>
 <div class="paragraph">
 <p>It is a resource of the protocol module, so it is in the same jar as the mspec and reaches the code generators
 the same way.</p>
+</div>
+<div class="paragraph">
+<p>A protocol registered in several versions under one name (UMAS: <code>v0</code> and <code>v1</code>) keeps the file beside the mspec of
+the version its drivers generate from (<code>protocols/umas/v1/umas.options</code>). The options describe the driver, not a
+version of the mspec, so exactly one version carries the file: the generators look at every protocol of the name
+and refuse the name when none or more than one of them has one.</p>
 </div>
 </div>
 </div>
@@ -1000,16 +1009,16 @@ declared <code>not-in plc4py</code> is not refused with its reason. The digest c
 regenerating in CI; PLC4Py&#8217;s build does not regenerate.</p>
 </li>
 <li>
-<p><strong>C#</strong>: CI regenerates <code>ModbusOptions.cs</code> (<code>generate_protocol_models.py --check</code>, run by the
-<code>check-generated-code</code> profile of <code>plc4net/pom.xml</code>), and the driver&#8217;s tests
-(<code>plc4net/test/modbus-test/ModbusOptionsParityTests.cs</code>) fail when the checked-in file is not what the generator
+<p><strong>C#</strong>: CI regenerates <code>ModbusOptions.cs</code> and <code>S7Options.cs</code> (<code>generate_protocol_models.py --check</code>, run by the
+<code>check-generated-code</code> profile of <code>plc4net/pom.xml</code>), and the drivers' tests
+(<code>plc4net/test/modbus-test/ModbusOptionsParityTests.cs</code>, <code>plc4net/test/s7-test/S7OptionsParityTests.cs</code>) fail when the checked-in file is not what the generator
 makes of the specification (also its SHA-256), when the generated parser does not read exactly the options
 declared for PLC4Net, when a hand-written file of the driver names a declared option, when a connection does not
 parse its own driver&#8217;s options, and when a driver&#8217;s default transport, transports and default ports are not the
 declared ones or a transport declared <code>not-in plc4net</code> is accepted.</p>
 </li>
 <li>
-<p><strong>C</strong>: the driver&#8217;s test (<code>plc4c/drivers/modbus/test/modbus_test.c</code>) fails when the header&#8217;s SHA-256 is not that
+<p><strong>C</strong>: the drivers' tests (<code>plc4c/drivers/modbus/test/modbus_test.c</code>, <code>plc4c/drivers/s7/test/s7_test.c</code>) fail when the header&#8217;s SHA-256 is not that
 of the specification (CMake computes it when it configures the test) and when the driver&#8217;s protocol code, default
 transport and default port are not the declared ones. CI builds C with <code>update-generated-code</code>, so there the
 header is always fresh and the digest check only catches a stale header in a build that does not regenerate;
@@ -1227,7 +1236,10 @@ Mapping the byte order to the codec&#8217;s <code>ByteOrder</code> stays hand-wr
 (<code>options/CSharpOptionsGenerator.cs</code>), so the .NET build needs no JDK. <code>plc4net-code-gen --options &lt;file&gt;
 &lt;output.cs&gt; &lt;namespace&gt;</code> writes one file; <code>tools/code-gen/generate_protocol_models.py</code> runs it after the models
 (and in <code>--check</code> mode compares it): Modbus goes to <code>plc4net/drivers/modbus/model/ModbusOptions.cs</code>, in the
-driver&#8217;s namespace <code>org.apache.plc4net.drivers.modbus</code>. The runtime part, <code>plc4net/spi/drivers/options/Options.cs</code>,
+driver&#8217;s namespace <code>org.apache.plc4net.drivers.modbus</code>, S7 to <code>plc4net/drivers/s7/model/S7Options.cs</code>
+(<code>org.apache.plc4net.drivers.s7</code>). The generated S7 enums <code>ControllerType</code> and <code>DeviceGroup</code> have the names of
+the mspec enums in <code>org.apache.plc4net.drivers.s7.readwrite.model</code>, and in the driver&#8217;s namespace they hide them:
+code there writes the mspec one as <code>readwrite.model.ControllerType</code>. The runtime part, <code>plc4net/spi/drivers/options/Options.cs</code>,
 is hand-written: <code>OptionReader</code>, <code>OptionParsers</code> (the parsers of Go&#8217;s <code>spi/options</code>, with its messages, throwing
 <code>PlcConnectionException</code>) and the declaration records. For each <code>options</code> block PLC4Net has:</p>
 </div>
@@ -1250,7 +1262,7 @@ initializer, a <code>ToString()</code> that shows a <code>secret</code> option a
 </div>
 <div class="paragraph">
 <p>The C# reader accepts what the Java one does: <code>plc4net/test/code-gen-test/OptionsParserTests.cs</code> has the cases of
-<code>OptionsParserTest</code> and reads <code>modbus.options</code> and <code>test.options</code>. The generated <code>ModbusByteOrder</code> replaced the
+<code>OptionsParserTest</code> and reads <code>modbus.options</code>, <code>s7.options</code> and <code>test.options</code>. The generated <code>ModbusByteOrder</code> replaced the
 hand-written enum of the same name and members.</p>
 </div>
 </div>
@@ -1260,11 +1272,16 @@ hand-written enum of the same name and members.</p>
 <p>PLC4C passes no connection-string options to its drivers yet (<code>plc4c_system_connect</code> hands <code>NULL</code> to the
 driver&#8217;s configure function), so the C output has what a PLC4C driver has: the output flavor <code>configuration</code> of
 <code>CLanguageOutput</code> (<code>COptionsHelper</code>, <code>templates/c/options-template.h.ftlh</code>) writes
-<code>plc4c/generated-sources/modbus/include/modbus_options.h</code> with the SHA-256, and per driver PLC4C has its protocol
-code, default transport, the default port of that transport and of each transport it has (<code>&#8230;&#8203;_DEFAULT_PORT</code>,
-<code>&#8230;&#8203;_TRANSPORT_TCP_PORT</code>), as macros, and in comments what it does not have with the reason. The Modbus driver
-takes <code>protocol_code</code>, <code>default_transport_code</code> and <code>default_port</code> from it. An option that is not declared
-<code>not-in plc4c</code> makes the generation fail.</p>
+<code>plc4c/generated-sources/&lt;protocol&gt;/include/&lt;protocol&gt;_options.h</code> (<code>modbus_options.h</code>, <code>s7_options.h</code>) with the
+SHA-256, and per driver PLC4C has its protocol code, default transport, the default port of that transport and of
+each transport it has (<code>&#8230;&#8203;_DEFAULT_PORT</code>, <code>&#8230;&#8203;_TRANSPORT_TCP_PORT</code>), the declared default of each option that
+has one and is not <code>only</code> another language (<code>PLC4C_S7_OPTIONS_S7_OPTION_COTP_LOCAL_RACK_DEFAULT 1</code>: a number as
+written, a negative one in parentheses, a boolean as <code>true</code>/<code>false</code> with <code>stdbool.h</code>, text and enum values as
+string literals), as macros, and in comments what it does not have with the reason. The Modbus and S7 drivers
+take <code>protocol_code</code>, <code>default_transport_code</code> and <code>default_port</code> from it, and the S7 driver also its rack,
+slot, device group, PDU size and max AMQ defaults (the device groups mapped by name with the mspec&#8217;s
+<code>plc4c_s7_read_write_device_group_value_of</code>). An option that is not declared <code>not-in plc4c</code> makes the generation
+fail.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1420,7 +1437,7 @@ ceilings is what PLC4Go accepted before clamping.</p>
 <h2 id="_options_that_differ_today"><a class="anchor" href="#_options_that_differ_today"></a>Options that differ today</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>What the four drivers that need the format most do today (PLC4J and PLC4Go; the other languages where noted).
+<p>What the migrated drivers do today (PLC4J and PLC4Go; the other languages where noted).
 Each line becomes a deviation, a fix, or a decision when the protocol is migrated.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1493,15 +1510,36 @@ change-of-state subscription every 1000 ms without an option, PLC4Go has no Modb
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">S7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go; declared <code>not-in plc4go</code>).
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go, .NET or C; declared <code>not-in</code>).
 Go read neither device group nor <code>read-timeout-ms</code> before <code>s7.options</code>; it reads all three now</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only .NET</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>subscription-polling-interval-ms</code> (PLC4Net polls a change-of-state subscription; Java and Go use the
+cyclic services), <code>ping-address</code> (Java and Go ping <code>%M0:BYTE</code> without an option): declared <code>only plc4net</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">.NET aligned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before <code>s7.options</code> PLC4Net read the device groups also as <code>PG</code>, <code>OTHER</code>, in any case and as
+numbers, refused a rack or slot above 15, a <code>pdu-size</code> or <code>max-amq-*</code> of 0, read the TSAP options as hexadecimal
+and ignored <code>controller-type</code>; it reads them as Go and Java do now (<code>RELEASE_NOTES</code>). Without an SZL probe it
+keeps the UserData services with <code>ANY</code> (declared <code>in plc4net</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4C reads no option (declared <code>not-in plc4c</code>); its S7 driver takes the declared defaults from
+<code>s7_options.h</code>. Its default transport is <code>tcp</code>, as in Go</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>pdu-size</code>: both derive the COTP TPDU size from it (the smallest of 128 to 8192 bytes that
 holds it) and ask for that size minus 16 bytes; above 8192 Go finds no TPDU size and Java takes 8192, and an
-explicit <code>cotp.tpdu-size</code> (Java only) keeps <code>pdu-size</code> as it is (declared <code>in plc4go</code>); the default transport is <code>cotp</code> in Java and <code>tcp</code> in Go (declared <code>in plc4go
+explicit <code>cotp.tpdu-size</code> (Java only) keeps <code>pdu-size</code> as it is (declared <code>in plc4go</code>); .NET asks for the same PDU
+length, but its COTP transport always asks for a TPDU of 1024 bytes (declared <code>in plc4net</code>); the default transport is <code>cotp</code> in Java and <code>tcp</code> in Go (declared <code>in plc4go
 default-transport</code>); ranges (<code>pdu-size</code> and the <code>max-amq-*</code> above 65535, <code>read-timeout-ms=0</code>) are refused by Go
 only, as for Modbus</p></td>
 </tr>
@@ -1540,14 +1578,14 @@ enforce ranges yet)</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>buildingKey</code> (hex, the key a browse authenticates at a device with): its camel-case name is not one the
-format can declare, so <code>Configuration.go</code> reads it by hand; renaming it to <code>building-key</code> is open. <code>traceEnabled</code>, as
-in every PLC4Go driver</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>building-key</code> (hex, the key a browse authenticates at a device with; declared <code>only plc4go</code>, <code>secret</code>;
+PLC4J browses the ETS project and reads no device). <code>traceEnabled</code>, as in every PLC4Go driver</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> written as the layer&#8217;s name (<code>TUNNEL_RAW</code>) or with spaces around it: kept by hand with a
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> written as the layer&#8217;s name (<code>TUNNEL_RAW</code>) or with spaces around it, and
+<code>buildingKey</code>, the camel-case spelling of <code>building-key</code> (it wins when both are given, as in ADS): kept by hand with a
 deprecation warning</p></td>
 </tr>
 <tr>
@@ -1588,6 +1626,116 @@ so <code>0001</code> is accepted only by PLC4Go)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>target-ams-port</code>, <code>source-ams-port</code> (0..65535), <code>max-data-type-table-depth</code> (1..65535),
 <code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
 ranges yet)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SLMP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>monitoring-timer</code> (0..65535, the 16-bit field of the 3E frame), <code>request-timeout-ms</code> (from 1): PLC4Go
+refuses a value outside when it parses the connection string, PLC4J when it connects
+(<code>SlmpConnection.validateConfiguration</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other languages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4Net has an SLMP driver that still reads its options by hand</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UMAS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nobody reads</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>browser-generate-array-nodes</code> (default <code>true</code>): declared <code>not-in plc4go</code>; PLC4J&#8217;s browser
+does not read it either and, like PLC4Go&#8217;s, lists an array as one item with its <code>ArrayInfo</code>. Implementing the
+element nodes in both, or dropping the option, is open</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>unit-identifier</code> (0..255), <code>max-frame-size</code> (4..65535; below 4 PLC4J fails the handshake),
+<code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
+ranges yet)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other languages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4Py has a UMAS driver that still reads its options by hand</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AB-ETH</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>station</code> (0..255, the DF1 destination address), <code>request-timeout-ms</code> (from 1): PLC4Go refuses a
+value outside, PLC4J takes it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Firmata</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1): PLC4Go refuses 0, PLC4J takes it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-Bus</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>exstat</code>, <code>pun</code>, <code>local-sal</code>, <code>pcn</code>, <code>idmon</code>, <code>monitor</code>, <code>smart</code>, <code>xon-xoff</code>, <code>connect</code>,
+<code>monitored-application-1</code>, <code>monitored-application-2</code>: PLC4Go sets the PCI up with them when it connects, PLC4J does
+not set the PCI up (declared <code>not-in plc4j</code>). <code>traceEnabled</code>, as in every PLC4Go driver</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other default</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>srchk</code>: <code>true</code> in PLC4Go, which switches checksums on when it connects; <code>false</code> in PLC4J, where
+the option says how the PCI was set up and a PCI out of reset sends none (declared <code>in plc4j default 'false'</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the field names PLC4Go read before (<code>Srchk</code>, <code>MonitoredApplication1</code>, &#8230;&#8203;; a one-word name in
+any case, <code>srchk</code>, <code>SRCHK</code>), values <code>1</code>/<code>t</code>/<code>0</code>/<code>f</code> and other spellings <code>strconv.ParseBool</code> took for the booleans, and
+application numbers in hex (<code>0x38</code>) or octal: kept by hand with a deprecation warning. When both are given, what
+won before wins: the old name over a new one PLC4Go did not read (<code>LocalSal</code> over <code>local-sal</code>), any other case of a
+name over the field&#8217;s own spelling (<code>monitor</code>, <code>MONITOR</code> over <code>Monitor</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4J accepted <code>srchk</code> and parsed without checksums whatever it said; it reads it now</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">BACnet/IP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ede-file-path</code>, <code>ede-directory-path</code>: PLC4Go has no EDE support (declared <code>not-in plc4go</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>local-port</code> (the UDP port the driver binds, default 47808; declared <code>only plc4go</code>) and the options of
+a driver that sends requests (<code>max-apdu-length-accepted</code>, <code>segmentation-supported</code>, <code>max-segments-accepted</code>,
+<code>apdu-retries</code>, <code>cov-lifetime-seconds</code>, <code>discovery-timeout-seconds</code>, <code>remote-network</code>, <code>remote-address</code>,
+<code>peer-max-apdu-length-accepted</code>, <code>peer-segmentation-supported</code>; declared <code>not-in plc4j</code>: PLC4J&#8217;s driver is a
+passive listener). <code>local-device-id</code>, <code>local-network-number</code>, <code>vendor-id</code>, <code>foreign-device-bbmd</code>,
+<code>foreign-device-ttl</code>, <code>apdu-timeout-ms</code> and <code>static-devices</code> are declared and read by PLC4Go but not used yet;
+their descriptions say so. <code>traceEnabled</code>, as in every PLC4Go driver</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the field names PLC4Go read before, in any case (<code>LocalDeviceId</code>, <code>localdeviceid</code>,
+<code>ForeignDeviceBBMD</code>, &#8230;&#8203;), and numbers in hex (<code>0x4D4D</code>) or octal: kept by hand with a deprecation warning, the
+old name winning when both are given. The declared names are matched as written</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4Go refuses a bad value (it took the defaults for every option before) and a segmentation it does
+not know; discovery hands out <code>remote-network</code> and <code>remote-address</code> for a routed device</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">IEC 60870-5-104</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ack-threshold</code>, which only PLC4Go read, is read by PLC4J too (it acknowledged every
+eighth frame)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1), <code>ack-threshold</code> (1..32767): PLC4Go refuses a value outside, PLC4J takes it
+(the generated Java does not enforce ranges yet)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1669,8 +1817,8 @@ the transport in use declares (<code>ITransport.OptionNames</code>; its transpor
 transport&#8217;s code as prefix, with PLC4J&#8217;s and PLC4Go&#8217;s names), so an old name such as <code>unit-identifier</code> is
 reported, and its <code>ConnectionString</code>, shared by every PLC4Net driver, reads options as PLC4Go does: names
 match in their own case, a bare <code>?single-coil-write</code> is empty, so the default, and of a repeated option the
-first counts. Its <code>subscription-polling-interval-ms</code> is generated as well (<code>only plc4net</code>); the S7 and SLMP
-drivers, which have no options specification yet, still read theirs by hand. A request to a unit identifier outside 1 to 247 over RTU or
+first counts. Its <code>subscription-polling-interval-ms</code> is generated as well (<code>only plc4net</code>); its SLMP
+driver does not generate from <code>slmp.options</code> yet and still reads its options by hand. A request to a unit identifier outside 1 to 247 over RTU or
 ASCII is refused, although the option accepts 0 to 255.</p>
 </li>
 <li>
@@ -1678,7 +1826,23 @@ ASCII is refused, although the option accepts 0 to 255.</p>
 driver&#8217;s configure function (nor to a transport&#8217;s), and the Modbus driver always uses unit identifier 1 (its
 <code>request_timeout</code> field is set to 5000 and not used). Passing the options through the SPI comes first; then
 <code>default-unit-identifier</code> has a field in the driver&#8217;s configuration already. PLC4C has no UDP or TLS transport
-and no Modbus RTU or ASCII driver.</p>
+and no Modbus RTU or ASCII driver. The Modbus driver does not take its unit identifier and timeout from the
+header&#8217;s option defaults yet, as the S7 driver does.</p>
+</li>
+<li>
+<p><strong>PLC4Net S7.</strong> It has no S7-H connection and no SZL probe (<code>controller-type=ANY</code> keeps the UserData services
+and leaves the answer to the PLC); the controller type it passes to <code>DataItem</code> is always <code>ANY</code>, which changes
+nothing today because no case of the mspec switches on it. Rack and slot take any 32-bit number, as in Go and
+Java, whose TSAP encoding lets a rack above 15 spill into the device-group byte: a <code>range '0..15'</code> for every
+language would be the follow-up. <code>cotp.local-tsap</code> and <code>cotp.remote-tsap</code> are read by hand: they belong to a
+COTP transport specification. Its COTP transport asks for a TPDU of 1024 bytes whatever <code>pdu-size</code> is (and
+splits larger messages); asking for the TPDU that holds <code>pdu-size</code>, and a <code>cotp.tpdu-size</code>, need the transport
+to take the size from the driver.</p>
+</li>
+<li>
+<p><strong>PLC4C S7.</strong> Every option is declared <code>not-in plc4c</code> (no options through the SPI, see PLC4C Modbus); the driver
+has no request timeout, no S7-H, no subscriptions and no ping. Its controller enum has no <code>S7_200</code>; once options
+are passed, <code>controller-type</code> needs a mapping by name as the device groups have.</p>
 </li>
 </ol>
 </div>

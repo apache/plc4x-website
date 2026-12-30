@@ -758,7 +758,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Maximum size of an S7 data-packet sent to and received from the remote PLC.</p>
+<p>Maximum size of an S7 data-packet sent to and received from the remote PLC.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -771,7 +772,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Maximum number of unconfirmed requests the PLC will accept in parallel.</p>
+<p>Maximum number of unconfirmed requests the PLC will accept in parallel.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -784,7 +786,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Maximum number of unconfirmed responses or requests PLC4X will accept in parallel.</p>
+<p>Maximum number of unconfirmed responses or requests PLC4X will accept in parallel.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -797,7 +800,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Skip controller-type detection and assume the given type.</p>
+<p>Skip controller-type detection and assume the given type.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -810,7 +814,8 @@ talking to.
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Maximum waiting time (in milliseconds) for a single S7 request/response exchange.</p>
+<p>Maximum waiting time (in milliseconds) for a single S7 request/response exchange.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet, and its S7 driver does not time out a request</p>
 </div></div></td>
 </tr>
 <tr>
@@ -824,7 +829,9 @@ talking to.
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>S7H dual-path only: interval between heartbeat ticks (in milliseconds). Each tick pings each inner connection so a standby disruption is detected within interval + ha-failover-timeout-ms. Lower values detect faster but generate more background traffic. Default 4000 (4s).<br>
-Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is no heartbeat to pace</p>
+Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is no heartbeat to pace<br>
+Not available in plc4net: plc4net has no S7H dual-path connection (s7://primary/secondary), so there is no heartbeat to pace<br>
+Not available in plc4c: plc4c has no S7H dual-path connection (s7://primary/secondary), so there is no heartbeat to pace</p>
 </div></div></td>
 </tr>
 <tr>
@@ -838,7 +845,9 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>S7H dual-path only: maximum time (in milliseconds) the wrapper waits for an operation on the active inner before swapping to the alternate. The same value is used as the per-tick ping timeout in the heartbeat. Lower values fail over faster but risk swapping on transient slow responses. Default 2000 (2s).<br>
-Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is nothing to fail over to</p>
+Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/secondary), so there is nothing to fail over to<br>
+Not available in plc4net: plc4net has no S7H dual-path connection (s7://primary/secondary), so there is nothing to fail over to<br>
+Not available in plc4c: plc4c has no S7H dual-path connection (s7://primary/secondary), so there is nothing to fail over to</p>
 </div></div></td>
 </tr>
 <tr>
@@ -859,7 +868,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Rack value for the client (PLC4X device).</p>
+<p>Rack value for the client (PLC4X device).<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -872,7 +882,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Slot value for the client (PLC4X device).</p>
+<p>Slot value for the client (PLC4X device).<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -885,7 +896,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Local Device Group.</p>
+<p>Local Device Group.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -898,7 +910,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Rack value for the remote main CPU (PLC).</p>
+<p>Rack value for the remote main CPU (PLC).<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -911,7 +924,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Slot value for the remote main CPU (PLC).</p>
+<p>Slot value for the remote main CPU (PLC).<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
@@ -924,7 +938,8 @@ Not available in plc4go: plc4go has no S7H dual-path connection (s7://primary/se
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Remote Device Group.</p>
+<p>Remote Device Group.<br>
+Not available in plc4c: plc4c passes no connection-string options to its drivers yet: its S7 driver uses the default</p>
 </div></div></td>
 </tr>
 <tr>
