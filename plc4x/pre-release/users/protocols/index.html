@@ -793,7 +793,8 @@ than being picked up automatically, and they have seen less field use.</p>
 </li>
 <li>
 <p><strong>OPC-UA</strong> (Go) reads, writes and subscribes over an unencrypted channel, but that is where it ends:
-only <code>securityPolicy=None</code> actually works, browsing is not implemented, and messages are not
+only <code>securityPolicy=None</code> actually works, a <code>username</code> login needs <code>allow-insecure-credentials=true</code>
+because the server certificate is not verified, browsing is not implemented, and messages are not
 chunked, so a request or response larger than a single chunk fails. The Java driver implements the
 six security policies, browsing and chunking.</p>
 </li>

@@ -864,6 +864,13 @@ plant network wants. Point <code>tls.trust-store</code> at a keystore holding th
 willing to trust instead, and <code>tls.keystore</code> at your own certificate and private key when the
 device asks the client to authenticate as well (mutual TLS).</p>
 </div>
+<div class="paragraph">
+<p>The certificate also has to be issued for the address exactly as it is written in the connection
+string: a host name is matched against the DNS names the certificate lists (and, if it contains a
+dot, sent as server name), an IP address against the IP addresses it lists. No name is looked up for an IP address, so
+a device reached by IP address needs that address in its certificate - or connect by a name the
+certificate lists.</p>
+</div>
 <div class="admonitionblock caution">
 <table>
 <tr>

@@ -601,7 +601,10 @@ against.</p>
 <p>The Go driver works over an unencrypted channel by default (<code>security-policy=None</code>); other
 security policies are refused unless the explicit <code>allow-unverified-security-policies=true</code>
 option is set, in which case server certificates and message signatures are still not verified.
-It does not browse, and it does not chunk messages - a request or response that exceeds one
+Because it cannot verify the server certificate a password is encrypted to, it refuses a
+connection with a <code>username</code> unless <code>allow-insecure-credentials=true</code> is set (then it logs a
+warning); anonymous access needs no option. It supports anonymous and username/password logins
+only. It does not browse, and it does not chunk messages - a request or response that exceeds one
 chunk is discarded.</p>
 </div>
 </div>
@@ -908,7 +911,10 @@ Possible values are between others <code>jks</code>, <code>pkcs11</code>, <code>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
 <p>Allows a username and password to be sent over a channel that neither signs nor encrypts.<br>
 Without this, a connection configured with credentials over an unprotected channel fails rather<br>
-than putting the password on the wire where anything on the path can read it. Setting it warns.</p>
+than putting the password on the wire where anything on the path can read it. On a channel with<br>
+security policy <code>NONE</code> it also allows a password to be encrypted to, or a user certificate token<br>
+to be signed over, a server certificate that is not trusted (<code>tls.trust-store</code>,<br>
+<code>server-certificate-file</code>): that certificate is unauthenticated there. Setting it warns.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -1522,6 +1528,14 @@ for, and credentials given this way take precedence over those in the connection
     "opcua:tcp://127.0.0.1:12686?security-policy=Basic256Sha256",
     new PlcUsernamePasswordAuthentication("admin", "password"));</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The password is encrypted as the server&#8217;s user token policy says. With <code>security-policy=NONE</code>
+the server certificate it is encrypted to arrives unauthenticated, so the driver first checks it
+against the configured trust anchor (<code>tls.trust-store</code> or <code>server-certificate-file</code>, see
+<a href="#_certificate_verification">Certificate verification</a>) and does not send the password when it is not trusted - the same
+holds for the signature of a user certificate. <code>allow-insecure-credentials=true</code> sends them
+anyway, with a warning; anonymous access needs no trust anchor.</p>
 </div>
 <div class="sect3">
 <h4 id="_user_certificate"><a class="anchor" href="#_user_certificate"></a>User certificate</h4>

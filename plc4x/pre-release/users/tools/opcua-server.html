@@ -594,7 +594,13 @@ Be sure to secure this directory with the correct permissions.</p>
 <p><strong>name:</strong> This is the name of the OPC UA server. It can be anything but shouldn&#8217;t contain spaces.</p>
 </li>
 <li>
-<p><strong>disableInsecureEndpoint:</strong> This is used to disable the remote insecure OPC UA endpoint.</p>
+<p><strong>disableInsecureEndpoint:</strong> Defaults to <code>true</code>: sessions are only accepted on the signed and encrypted
+(Basic256Sha256) endpoints. Set it to <code>false</code> to also offer an endpoint with security policy None, whose messages
+are neither signed nor encrypted. Passwords still have to be sent encrypted over it.</p>
+</li>
+<li>
+<p><strong>disableAnonymousAccess:</strong> Defaults to <code>true</code>: every session authenticates with a username and password or with a
+trusted user certificate. Set it to <code>false</code> to accept anonymous sessions, which can read and write every configured tag.</p>
 </li>
 <li>
 <p><strong>tcpPort:</strong> this can be used to change the opc.tcp port.</p>
@@ -645,6 +651,7 @@ version: "0.8"
 dir: {path-to-security-dir}
 name: "Plc4xOPCUAServer"
 disableInsecureEndpoint: true
+disableAnonymousAccess: true
 devices:
     - name: "ModbusDevice"
       connectionString: "modbus-tcp://127.0.0.1:502"
@@ -717,9 +724,15 @@ string.</p>
 <p>Replacing the {ip.address} with the servers IP address.</p>
 </div>
 <div class="paragraph">
-<p>If you want to use an encrypted connection be sure to move the client certificate created in
-<strong>{path-to-security-dir}/security/pki/rejected</strong> to the trusted directory. Otherwise the client will receive a security error
-when trying to connect.</p>
+<p>Connections are signed and encrypted by default, so be sure to move the client certificate created in
+<strong>{path-to-security-dir}/pki/rejected</strong> to the trusted directory (<strong>{path-to-security-dir}/pki/trusted/certs</strong>). Otherwise
+the client will receive a security error when trying to connect.</p>
+</div>
+<div class="paragraph">
+<p>A client that logs in with a user certificate (X.509 identity token) is only accepted when that certificate, or the CA
+that issued it, is in <strong>{path-to-security-dir}/user-pki/trusted/certs</strong> (intermediate CAs go into
+<strong>user-pki/issuers/certs</strong>, CRLs into <strong>user-pki/trusted/crl</strong> and <strong>user-pki/issuers/crl</strong>). A user certificate that was
+refused is copied to <strong>{path-to-security-dir}/user-pki/rejected</strong>.</p>
 </div>
 </div>
 </div>
