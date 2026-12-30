@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>The options specification :: PLC4X</title>
+    <meta name="generator" content="Antora 3.1.14">
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+  -->
+<link rel="stylesheet" href="/_/css/site.css">
+<link rel="stylesheet" href="/_/css/header.css">
+<link rel="stylesheet" href="/_/css/vars.css">
+<link rel="stylesheet" href="/_/css/all.min.css" type="text/css"/>
+<script src="https://www.apachecon.com/event-images/snippet.js" type="text/javascript"></script>
+<link rel="icon" type="image/x-icon" href="/images/favicon.ico">  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../../../../..">
+          <img src="../../../../../images/apache_plc4x_logo_small.png" alt="Apache PLC4X">
+      </a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end justify-content-center">
+        <a class="navbar-item" href="../../../../../">Home</a>
+        <a class="navbar-item" href="../../../users/index.html">Users</a>
+        <a class="navbar-item" href="../../index.html">Developers</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="https://www.apache.org">Apache</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="https://www.apache.org">Apache Homepage</a>
+            <a class="navbar-item" href="https://www.apache.org/licenses/">License</a>
+            <a class="navbar-item" href="https://www.apache.org/foundation/sponsorship.html">Sponsorship</a>
+            <a class="navbar-item" href="https://www.apache.org/foundation/thanks.html">Thanks</a>
+            <a class="navbar-item" href="https://www.apache.org/security/">Security</a>
+            <a class="navbar-item" href="https://privacy.apache.org/policies/privacy-policy-public.html">Privacy</a>
+            <a class="navbar-item" href="https://www.apache.org/foundation/policies/conduct">Code of Conduct</a>
+            <a class="navbar-item" href="https://events.apache.org/">Upcoming Events</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="fa-brands fa-github" href="https://github.com/apache/plc4x"></a>
+          </span>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="../../../users/download.html">Download</a>
+          </span>
+        </div>
+        <a class="acevent" data-format="wide"></a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="plc4x" data-version="1.1.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../../users/index.html">PLC4X</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/index.html">Users</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/download.html">Download</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/adopters.html">Adopters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/issues.html">Bug &amp; Issue Tracker</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/contact.html">Getting in Contact</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/commercial-support.html">Commercial Support</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/getting-started/index.html">Getting Started</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/plc4c.html">Getting Started with C</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/plc4cs.html">Getting Started with C#</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/plc4go.html">Getting Started with Go</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/plc4j.html">Getting Started with Java</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/plc4py.html">Getting Started with Python</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/using-snapshots.html">Using SNAPSHOT versions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/general-concepts.html">General Concepts</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/virtual-modbus.html">Virtual Modbus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/getting-started/opcua-client-certificate.html">OPC UA : Client certificate creation</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/migrations/index.html">Migrations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/index.html">0.13.1 to 1.0.0</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/plc4j.html">Java</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/plc4go.html">Go</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/plc4c.html">C</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/plc4cs.html">C#</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../../users/migrations/0.13.1-to-1.0.0/plc4py.html">Python</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/blogs-videos-and-slides.html">Blogs, Videos and Slides on Apache PLC4X</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/array-notation.html">Addressing arrays</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/driver-metadata.html">Discovering Drivers and their Configuration</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/audit-log.html">Recording an Audit-Log</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/protocols/index.html">Protocols</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/ab-eth.html">AB-ETH</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/ads.html">ADS (Automation Device Specification)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/bacnet.html">BACnet/IP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/c-bus.html">C-Bus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/canopen.html">CANopen</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/eip.html">EtherNet/IP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/firmata.html">Firmata</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/genericcan.html">Generic CAN</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/iec-60870.html">IEC-60870</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/knxnetip.html">KNXnet/IP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/logix.html">Logix</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/modbus.html">Modbus (TCP/UDP/Serial)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/opcua.html">OPC UA</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/open-protocol.html">Open-Protocol (Torque-Tools)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/plc4x.html">PLC4X (Proxy)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/s7.html">S7 (Step7)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/simulated.html">Simulated</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/slmp.html">SLMP (Mitsubishi MELSEC)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/protocols/umas.html">UMAS (Schneider Electric PLCs)</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/transports/index.html">Transports</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/tcp.html">TCP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/udp.html">UDP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/tls.html">TLS</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/tls-psk.html">TLS-PSK</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/cotp.html">COTP</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/raw-socket.html">Raw Socket</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/serial.html">Serial Port</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/can.html">CAN bus</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/socketcan.html">SocketCAN</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/can-virtualcan.html">Virtual CAN</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/transports/pcap-replay.html">PCAP Replay</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/integrations/index.html">Integrations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-calcite.html">Apache Calcite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-camel.html">Apache Camel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-iotdb.html">Apache IotDB</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-kafka.html">Apache Kafka</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-nifi.html">Apache NiFi</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/apache-streampipes.html">Apache StreamPipes</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/integrations/eclipse-ditto.html">Eclipse Ditto</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../../users/tools/index.html">Tools</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/capture-replay.html">Capture Replay</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/connection-cache.html">The Connection Cache concept</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/event-pump.html">Event-Pump</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/opcua-server.html">OPC UA Server</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/opm.html">Object PLC Mapping</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/pcap-analyzer.html">PCAP Analyzer</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/plc4x-browser.html">PLC4X Browser</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/plc4x-server.html">PLC4X Server</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../../users/tools/testing.html">Testing (or using PLC4X without a PLC)</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/industry40.html">Industry 4.0 with Apache</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../users/security.html">Security Vulnerabilities</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../index.html">Developers</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../preparing/index.html">Preparing your Computer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../preparing/linux.html">Linux</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../preparing/macos.html">Mac OS</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../preparing/windows.html">Windows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../building.html">Building PLC4X</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../contributing.html">Contributing</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../tutorials/index.html">Tutorials</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../tutorials/writing-driver.html">Strategy for creating a new Driver</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../tutorials/testing-serializers-and-parsers.html">Testing Serializers and Parsers</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Code Generation</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="mspec.html">The MSpec format</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="options.html">The options specification</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../language/freemarker.html">Apache Freemarker</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="df1.html">Example: DF1 MSpec</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../infrastructure/index.html">Infrastructure</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/ci.html">Continuous Integration</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/issues.html">Bug &amp; Issue Tracker</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/sonar.html">Code Analysis</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/wiki.html">WIKI</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/vm.html">The PLC4X Project VM</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../infrastructure/website.html">Generating the Website</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../release/index.html">Releasing and Validating Releases</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../release/release.html">Releasing PLC4X</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../release/extras.html">Releasing PLC4X-Extras</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../release/validation.html">Validating a staged release</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../release/build-tools.html">Releasing PLC4X Build-Tools</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../testing/index.html">Setup for testing</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../tools.html">Tools</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../team.html">Team</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../decisions.html">Decision Making</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../maturity.html">Apache Maturity Model Assessment for PLC4X</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">PLC4X</span>
+    <span class="version">1.1.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../../../latest/users/index.html">PLC4X</a></div>
+      <ul class="versions">
+        <li class="version is-current">
+          <a href="../../../users/index.html">1.1.0</a>
+        </li>
+        <li class="version is-latest">
+          <a href="../../../../latest/users/index.html">1.0.0</a>
+        </li>
+        <li class="version">
+          <a href="../../../../0.13.1/users/index.html">0.13.1</a>
+        </li>
+        <li class="version">
+          <a href="../../../../0.12.0/users/index.html">0.12.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../../users/index.html">PLC4X</a></li>
+    <li><a href="../../index.html">Developers</a></li>
+    <li><a href="../index.html">Code Generation</a></li>
+    <li><a href="options.html">The options specification</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">1.1.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="options.html">1.1.0</a>
+    <a class="version is-missing" href="../../../../latest/users/index.html">1.0.0</a>
+    <a class="version is-missing" href="../../../../0.13.1/users/index.html">0.13.1</a>
+    <a class="version is-missing" href="../../../../0.12.0/users/index.html">0.12.0</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/apache/plc4x/edit/develop/website/asciidoc/modules/developers/pages/code-gen/protocol/options.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">The options specification</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Status: <strong>pilot</strong>. Modbus (TCP, RTU, ASCII) generates its Java and Go configuration code from
+<code>modbus.options</code>; the other protocols and languages still declare their options by hand. This page describes
+what the parser and both generators implement; what later protocols will need is listed under <a href="#open">Decisions and follow-ups</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_why"><a class="anchor" href="#_why"></a>Why</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A connection string carries options (<code>modbus-tcp://plc?request-timeout-ms=2000&amp;default-unit-identifier=3</code>).
+Until now the only declaration of those options is in PLC4J: <code>@ConfigurationParameter</code> fields on a driver&#8217;s
+configuration class (213 of them in 37 classes across the drivers, transports and the SPI). Everything else follows that
+declaration by hand or by scraping it:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the website tables (<code>modules/users/partials/&lt;code&gt;.adoc</code>) are generated from the annotations at runtime by
+<code>plc4j/drivers/all/src/site/groovy/generate-config-documentation.groovy</code>;</p>
+</li>
+<li>
+<p>PLC4Go parses every option by hand, and <code>plc4go/tests/configparity</code> scrapes the Java sources with regular
+expressions to find names Go does not read;</p>
+</li>
+<li>
+<p>PLC4Net, PLC4Py and PLC4C hand-write their own, and nothing checks them.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The result is drift: names that exist in one language only (<code>unit-identifier</code> in Go and .NET,
+<code>unit_identifier</code> in Python), defaults that differ (OPC UA <code>security-policy</code>), value spellings that differ
+(<code>true</code> vs. <code>1</code>). The options specification is one file per protocol that says what the options are; each
+language&#8217;s configuration code is generated from it, and the differences between languages are written down in
+it, each with a reason, instead of being discovered.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_where_the_file_lives"><a class="anchor" href="#_where_the_file_lives"></a>Where the file lives</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Next to the mspec, with the protocol name (<code>Protocol.getName()</code>) as the file name and <code>.options</code> as the
+extension:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>protocols/modbus/src/main/resources/protocols/modbus/modbus.mspec
+protocols/modbus/src/main/resources/protocols/modbus/modbus.options</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It is a resource of the protocol module, so it is in the same jar as the mspec and reaches the code generators
+the same way.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_syntax"><a class="anchor" href="#_syntax"></a>Syntax</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The file uses the bracket syntax of the mspec: <code>[keyword &#8230;&#8203;]</code> blocks that nest, bare words for keywords and
+identifiers, quoted strings for every value, <code>//</code> line comments and <code>/* */</code> block comments (the license header).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Bare words</strong> (<code>[A-Za-z0-9_.-]+</code>): keywords, driver codes (<code>modbus-tcp</code>), transport codes (<code>tls-psk</code>),
+language names, type names (<code>ModbusByteOrder</code>).</p>
+</li>
+<li>
+<p><strong>Strings</strong> are written in single quotes: <code>'single-coil-write'</code>, <code>'5000'</code>. A quote inside a string is
+written twice (<code>'the driver''s timeout'</code>); there are no other escapes and a string does not span lines.</p>
+</li>
+<li>
+<p>Every value is a string, also numbers and booleans (<code>default '5000'</code>, <code>default 'false'</code>): the generator checks
+it against the option&#8217;s type, so the file has one rule for values instead of one per type.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Why brackets and not YAML: contributors to PLC4X already read and write the mspec, so a second file in the same
+syntax beside it needs no new conventions, and its parser needs no new dependency (the generators run inside the
+Maven build, where a YAML library would be one more artifact to converge, and YAML&#8217;s implicit typing turns <code>no</code>,
+<code>on</code> and <code>0x0F</code> into things nobody wrote). The grammar is a handful of keywords with positional attributes, so a
+hand-written tokenizer and recursive-descent parser covers it (with its semantic checks about 850 lines), in Java for the
+generators and, if a test ever needs it, in Go. One option per block, one attribute per keyword, one string per
+line in multi-line texts: a change to an option is a change to its lines, which is what a reviewer wants to see.</p>
+</div>
+<div class="sect2">
+<h3 id="_grammar"><a class="anchor" href="#_grammar"></a>Grammar</h3>
+<div class="listingblock">
+<div class="content">
+<pre>file       := languages options*
+languages  := '[' 'languages' LANGUAGE+ ']'
+options    := '[' 'options' CODE ('extends' CODE)? ('default-transport' CODE)?
+                  (option | override | transport)* ']'
+option     := '[' 'option' STRING type attribute* deviation* ']'
+type       := 'boolean' | 'int' | 'long' | 'double' | 'string' ('values' STRING+)? | 'file'
+            | 'duration' | 'enum' NAME 'values' STRING+
+attribute  := 'default' STRING | 'required' | 'secret' | 'since' STRING | 'range' STRING
+            | 'doc' STRING+
+deviation  := '[' 'not-in' LANGUAGE+ 'reason' STRING ']'
+            | '[' 'only' LANGUAGE+ 'reason' STRING ']'
+            | '[' 'in' LANGUAGE ('values' STRING+)? ('default' STRING)? 'reason' STRING ']'
+override   := '[' 'override' STRING 'doc' STRING+ ']'
+transport  := '[' 'transport' CODE ('port' STRING)? ('[' ('not-in' | 'only') LANGUAGE+ 'reason' STRING ']')* ']'
+LANGUAGE   := 'plc4j' | 'plc4go' | 'plc4c' | 'plc4net' | 'plc4py'</pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_languages"><a class="anchor" href="#_languages"></a><code>languages</code></h3>
+<div class="paragraph">
+<p>The languages whose configuration code is generated from the file and checked against it. A language that ships
+the driver but is not listed still parses its options by hand, and the file says nothing about it. A deviation may only name a listed language: a fact about a language nobody checks would drift again. A
+language joins the list when its generator exists and its driver uses the generated code.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_options"><a class="anchor" href="#_options"></a><code>options</code></h3>
+<div class="paragraph">
+<p>One block per driver code (the protocol code of the connection string: <code>modbus-tcp</code>, not the mspec name
+<code>modbus</code>). One mspec can serve several drivers, as Modbus does.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>default-transport</code> names the transport used when the connection string names none.</p>
+</li>
+<li>
+<p><code>extends &lt;code&gt;</code> copies the options of another block, in their order. Transports are never inherited: which
+transports a driver supports is stated in each block. An extending block may change the <code>doc</code> of an inherited
+option with <code>override</code> (Modbus RTU and ASCII explain the queueing in their request timeout); it cannot change
+anything else, so an option that behaves differently is a different option, or a deviation.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_option"><a class="anchor" href="#_option"></a><code>option</code></h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 80%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The option as written in a connection string. Lower case, words separated by <code>-</code>. Names are never
+renamed by this file: it starts from the names that exist.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <a href="#types">Types and value spelling</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The value used when the connection string does not set the option. Written as it would be written
+in a connection string, and checked against the type and range; a number has no leading zero, and a value of
+a list is written as listed. Without a default and without <code>required</code>, the option is unset (Java <code>null</code> or
+<code>0</code>, Go the zero value) and the driver decides. A <code>required</code> or <code>file</code> option has no default, also not
+through <code>in</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>required</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A connection string without it is refused. Excludes <code>default</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>secret</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The value never reaches a log line, an audit log, an exception message or a <code>toString()</code>. Java:
+<code>@Secret</code> and <code>&lt;redacted&gt;</code> in the generated <code>toString()</code>; Go: <code>Secret</code> in the generated declaration table.
+Only <code>string</code> and <code>file</code> options can be secret.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>since</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The release that added the option (<code>'0.13.0'</code>); shown in the docs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>range</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>'min..max'</code>, either end may be left open (<code>'1..'</code>). A value outside it is refused.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The description in the docs table. Several strings are joined with line breaks, so a list can be
+written one line per string; the table shows each line on its own line.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="types"><a class="anchor" href="#types"></a>Types and value spelling</h3>
+<div class="paragraph">
+<p>The value spelling is meant to be the same in every language. The generated Go parser enforces it; the generated Java does not yet (see below).</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 12.5%;">
+<col style="width: 37.5%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Connection-string value</th>
+<th class="tableblock halign-left valign-top">Java field (docs column)</th>
+<th class="tableblock halign-left valign-top">Go field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> or <code>false</code>, in any case. Anything else is refused.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>boolean</code> (BOOLEAN)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>bool</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>int</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decimal, 32-bit signed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>int</code> (INT)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">when <code>range</code> starts at 0 or above, the smallest of <code>uint8</code>,
+<code>uint16</code>, <code>uint32</code> that holds it; else <code>int32</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>long</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decimal, 64-bit signed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>long</code> (LONG)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the same rule, with <code>uint64</code> and <code>int64</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>double</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decimal with optional fraction (<code>-0.25</code>; no exponent, no <code>NaN</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>double</code> (DOUBLE)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>float64</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">any text; with <code>values</code>, one of them, compared without regard to case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code> (STRING)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code>;
+with <code>values</code>, the value as the specification writes it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a path</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>File</code> (FILE)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>string</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>duration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decimal number of <strong>milliseconds</strong>; the name ends in <code>-ms</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>int</code> (INT), field name without the <code>Ms</code>
+(<code>requestTimeout</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>time.Duration</code>, field name without the <code>Ms</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>enum T values &#8230;&#8203;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one of the values, exactly as written</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the enum <code>T</code> (STRING)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the type <code>T</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The Java field and its docs column are what the drivers and the website have today, so generating them changes
+neither. Two rules close gaps that exist between the languages today:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Booleans.</strong> Java&#8217;s <code>ConfigurationFactory</code> uses <code>Boolean.parseBoolean</code>, so <code>single-coil-write=yes</code> silently means
+<code>false</code>; Go&#8217;s Modbus driver refuses it and Go&#8217;s ADS driver (<code>strconv.ParseBool</code>) takes it as an error but
+accepts <code>1</code> and <code>t</code>. The specification says: <code>true</code>/<code>false</code>, any case, nothing else.</p>
+</li>
+<li>
+<p><strong>Ranges.</strong> Go refuses a unit identifier above 255 and a timeout of 0; Java takes both.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Until <code>ConfigurationFactory</code> enforces both (see <a href="#open">Decisions and follow-ups</a>), the Java generator cannot: the generated Java parses as
+today, and the gap belongs to the generator, not to any one option, so it is stated here once rather than as a
+deviation on every option. The docs tables do not show ranges yet; that comes with tables generated from the
+specification (<a href="#open">Decisions and follow-ups</a>).</p>
+</div>
+<div class="paragraph">
+<p><strong>Enums.</strong> <code>enum T</code> names a type.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Java: <code>T</code> is the Java enum the generator&#8217;s <code>externalTypes</code> option names (Modbus:
+<code>org.apache.plc4x.java.modbus.types.ModbusByteOrder</code>), hand-written or generated from the mspec; a file that
+uses an enum the option does not name is refused. The generated configuration class carries the values of the
+option as a list (<code>DEFAULT_PAYLOAD_BYTE_ORDER_VALUES</code>), which a driver test compares with the enum&#8217;s constants.</p>
+</li>
+<li>
+<p>Go: <code>T</code> is generated as a <code>string</code> type with one constant per value (<code>ModbusByteOrder_BIG_ENDIAN</code>) and the
+list <code>&lt;T&gt;Values</code>. Options that share an enum must give it the same values.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Code that needs behaviour on top (Go&#8217;s Modbus <code>ByteOrder</code>, which knows how to swap bytes) maps the generated
+value once, and a test proves that every value is mapped and nothing else is.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_transport"><a class="anchor" href="#_transport"></a><code>transport</code></h3>
+<div class="paragraph">
+<p><code>[transport &lt;code&gt;]</code> says the driver supports a transport. <code>port</code> is the port used when the connection string
+names none (Java <code>getDefaultPort()</code> of the driver&#8217;s transport configuration, Go <code>defaultTcpPort</code>/<code>defaultUdpPort</code>).
+A <code>not-in</code> or <code>only</code> inside it says which languages have the transport. The transport <code>test</code>, which every PLC4J
+driver accepts for its unit tests, is not declared, and the default transport must be one every language has.</p>
+</div>
+<div class="paragraph">
+<p>The options of a transport itself (<code>tcp.connect-timeout-ms</code>, <code>serial.baud-rate</code>) belong to the transport and are
+not repeated here. Options a driver adds under a prefix (S7&#8217;s <code>cotp.remote-slot</code>, OPC UA&#8217;s
+<code>encoding.receive-buffer-size</code> behind <code>@ComplexConfigurationParameter</code>) are not part of the format yet: the
+protocol that is migrated first with them adds them (<a href="#open">Decisions and follow-ups</a>).</p>
+</div>
+<div class="paragraph">
+<p>The options shared by every driver (<code>allow-unsupported-transport</code>, the audit log&#8217;s <code>log.*</code>) are declared by the
+SPI, not by a protocol, and stay out of these files.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_options_that_differ_between_languages"><a class="anchor" href="#_options_that_differ_between_languages"></a>Options that differ between languages</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Every option is <strong>shared</strong>: every listed language reads it, with the same type, values, default and meaning.
+Anything else is a declared deviation, and every deviation carries a <code>reason</code>. There are three kinds:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>[not-in &lt;languages&gt; reason '&#8230;&#8203;']</code></dt>
+<dd>
+<p>The option exists, but these languages do not implement it. Their
+generated parser does not read it, so the driver&#8217;s unknown-option warning names it and a portable connection
+string does not fail; the generated declaration table (Go) carries the reason, and the Java generator appends
+"Not available in &lt;language&gt;: &lt;reason&gt;" to the description in the docs. Planned: a warning that says the reason
+instead of "not known", added with the first option that needs it (Modbus has none).</p>
+</dd>
+<dt class="hdlist1"><code>[only &lt;languages&gt; reason '&#8230;&#8203;']</code></dt>
+<dd>
+<p>The option exists only in these languages. This is how an option that comes
+from one runtime is declared (Go&#8217;s <code>cert-directory</code>, because PLC4Go generates its certificate into a directory
+where PLC4J takes a key store). The other languages treat it as <code>not-in</code> with the same reason.</p>
+</dd>
+<dt class="hdlist1"><code>[in &lt;language&gt; values &#8230;&#8203; default &#8230;&#8203; reason '&#8230;&#8203;']</code></dt>
+<dd>
+<p>The language implements the option differently:
+other allowed values (of an <code>enum</code> or a <code>string</code> with <code>values</code>), another default, or, with neither, a behaviour
+difference users should know of (Go&#8217;s Modbus driver lowers an oversized <code>max-coils-per-request</code> to 2000 instead
+of passing it on). The generated code of that language uses its values and its default: Java in the
+<code>@&#8230;&#8203;DefaultValue</code> and, for an enum, the <code>&#8230;&#8203;_VALUES</code> list (Java does not check the values of a string, so
+<code>in plc4j values</code> on a string has no effect there yet), Go in the default, the parser, the enum constants and
+the declaration table.</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>Rules, checked by the parser:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A <code>reason</code> is required and not empty. It is written for users: it is meant for the docs (today only an
+option-level <code>not-in</code> reaches them, see <a href="#Enforcement">How the rules are enforced</a>).</p>
+</li>
+<li>
+<p>A default that differs per language is only possible through <code>in</code>. There is no way to write two defaults by
+accident.</p>
+</li>
+<li>
+<p><code>in</code> values and defaults are checked against the option&#8217;s type; only an option with values can have other
+values; an <code>in</code> default must be one of the <code>in</code> values when there are any, and <code>in</code> values without an <code>in</code>
+default must contain the shared default.</p>
+</li>
+<li>
+<p>An option name must give a field name every language allows: not a Java keyword (<code>class</code>), not <code>string</code>
+(Go&#8217;s <code>String()</code> method).</p>
+</li>
+<li>
+<p>An option is in at least one language; <code>only</code> and <code>not-in</code> do not mix on one option; <code>in</code> does not name a
+language the option is not in.</p>
+</li>
+<li>
+<p>Names are matched exactly. Two drivers in Go (OPC UA, BACnet) match option names regardless of case today;
+when they are generated, that becomes an <code>in</code> deviation of the <code>options</code> block with its reason, or goes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>No reserved prefix.</strong> Marking language-only options with a prefix (<code>x-java.*</code>) was considered and not adopted:
+it would rename options that users already write (<code>cert-directory</code>, <code>traceEnabled</code>), and <code>only</code> already makes
+the language explicit and can be searched for.</p>
+</div>
+<div class="sect2">
+<h3 id="Enforcement"><a class="anchor" href="#Enforcement"></a>How the rules are enforced</h3>
+<div class="paragraph">
+<p>The generator cannot see hand-written driver code, so "nothing reads an option the specification does not
+declare" is checked by tests, and the generated code is made the only way in:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Java</strong>: <code>ConfigurationFactory</code> only fills annotated fields, and for a protocol with an <code>.options</code> file the
+annotated classes are generated. <code>plc4go/tests/configparity</code> reads the generated classes as well as the
+hand-written ones, and fails when a migrated driver has a <code>@ConfigurationParameter</code> under <code>src/main/java</code>.</p>
+</li>
+<li>
+<p><strong>Go</strong>: the generated parser reads through <code>spi/options.OptionReader</code>, like the hand-written ones did. The
+generated code also carries a table of the declarations; <code>configparity</code> offers each declared name to the
+driver&#8217;s <code>ParseFromOptions</code> and checks that the names declared for PLC4Go are read and the <code>not-in</code> ones are
+not, and it fails when a hand-written, non-test file of a migrated driver reads an option through the reader
+(<code>.Get("&#8230;&#8203;")</code>). It does not see an option read straight from the options map: PLC4Go&#8217;s Modbus connection still
+reads <code>traceEnabled</code>, a Go-only option every PLC4Go driver reads the same way, which belongs to a shared
+specification of the SPI rather than to <code>modbus.options</code>.</p>
+</li>
+<li>
+<p><strong>Docs</strong>: the website tables are still generated from the Java annotations. The Java generator appends an
+option-level <code>not-in</code> to the description ("Not available in plc4go: &#8230;&#8203;"), which needs no change to the website
+generator. The reasons of <code>in</code> deviations and of transports a language lacks are in the specification and in
+the generated Go comments, not on the website yet; Modbus has no option-level <code>not-in</code>, so its tables stay as
+they are.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_where_generation_runs"><a class="anchor" href="#_where_generation_runs"></a>Where generation runs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The generators run inside <code>plc4x-maven-plugin</code> from <code>apache/plc4x-build-tools</code> (1.9.0). Its <code>generate-driver</code>
+goal loads the <code>Protocol</code> and the <code>LanguageOutput</code> through a class loader over the module&#8217;s dependencies,
+checks that the <code>outputFlavor</code> is one the language output lists in <code>supportedOutputFlavors()</code>, and calls
+<code>LanguageOutput.generate(outputDir, version, languageName, protocolName, outputFlavor, types, options)</code>. Both
+<code>Protocol</code> implementations and every <code>LanguageOutput</code> live in this repository.</p>
+</div>
+<div class="paragraph">
+<p><strong>No change to the plugin is needed:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A new output flavor, <code>configuration</code>, is added to the Java and Go language outputs (this repository). A
+driver module adds a second execution of the plugin with <code>&lt;outputFlavor&gt;configuration&lt;/outputFlavor&gt;</code> and the
+output directory the configuration code belongs in.</p>
+</li>
+<li>
+<p><code>ProtocolHelpers</code> (in <code>code-generation/protocol-base-mspec</code>) gains <code>getOptionsStream()</code>, which finds
+<code>protocols/&lt;package&gt;/&lt;name&gt;.options</code> the way <code>getMspecStream()</code> finds the mspec. The language output looks up
+the <code>Protocol</code> with the given name through the same class loader (the protocol module is a dependency of the
+execution, as it already is for the mspec) and reads the file through it.</p>
+</li>
+<li>
+<p>The parser and the model of the format live in <code>protocol-base-mspec</code>, beside the mspec parser, so every
+language output has them.
+The parser (<code>OptionsParser</code>, hand-written, no ANTLR) stops at the first syntax error and then checks the
+declarations, reporting every contradiction at once; each problem is reported as <code>&lt;file&gt;:&lt;line&gt;:&lt;col&gt;:
+&lt;message&gt;</code>, the way the mspec parser reports its errors.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>If the plugin ever has to change, the smallest change would be to pass the <code>Protocol</code> object (or an input stream
+of the options file) to <code>generate</code>; that needs a build-tools release and is not needed for the pilot.</p>
+</div>
+<div class="sect2">
+<h3 id="_generated_java"><a class="anchor" href="#_generated_java"></a>Generated Java</h3>
+<div class="paragraph">
+<p>The output flavor <code>configuration</code> of the Java language output. Each driver&#8217;s classes go into the package the
+<code>configurationPackages</code> option names for its code (default <code>org.apache.plc4x.java.&lt;protocol&gt;.configuration</code>);
+Modbus keeps its packages <code>&#8230;&#8203;modbus.tcp.config</code>, <code>&#8230;&#8203;rtu.config</code> and <code>&#8230;&#8203;ascii.config</code>, so no class moves:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>&lt;Code&gt;Configuration implements Configuration</code> (<code>ModbusTcpConfiguration</code>): one field per option in file
+order, with the annotations the hand-written classes had (<code>@ConfigurationParameter</code>, <code>@Description</code> with the
+<code>doc</code> lines joined by line breaks, the <code>@&#8230;&#8203;DefaultValue</code> of the type, <code>@Required</code>, <code>@Secret</code>, <code>@Since</code>),
+getters (<code>is&#8230;&#8203;</code> for booleans), setters and a <code>toString()</code> that renders <code>secret</code> fields as <code>&lt;redacted&gt;</code>. The
+field is the option name in lower camel case, without the <code>-ms</code> of a duration (<code>request-timeout-ms</code> →
+<code>requestTimeout</code>, <code>getRequestTimeout()</code>), so the getters stay what they were. For an <code>enum</code> option it also
+carries the list of values (<code>DEFAULT_PAYLOAD_BYTE_ORDER_VALUES</code>).</p>
+</li>
+<li>
+<p><code>&lt;Code&gt;&lt;Base&gt;</code> for each transport, where <code>&lt;Base&gt;</code> is the simple name of the transport&#8217;s configuration class
+(<code>ModbusTcpPskTlsTransportConfiguration extends PskTlsTransportConfiguration</code>), with <code>getDefaultPort()</code> from
+<code>port</code>.</p>
+</li>
+<li>
+<p><code>&lt;Code&gt;Transports</code>: the default transport code, the supported transport codes (plus <code>test</code>, which every Java
+driver accepts for its unit tests), the default ports, and the configuration class per transport code. The
+driver&#8217;s <code>getDefaultTransportCode()</code>, <code>getSupportedTransportCodes()</code>, <code>defaultPorts()</code> and
+<code>getTransportConfigurationClass()</code> delegate to it.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Because the annotations stay what they are, <code>ConfigurationFactory</code>, the runtime option metadata
+(<code>DriverBase.extractOptions</code>), the redaction of secrets, the unknown-option warning and the website table
+generation keep working unchanged: the regenerated Modbus website partials are byte-identical to the
+hand-written classes' ones. What changed in the Modbus driver: the hand-written configuration and transport
+configuration classes are deleted, and <code>toString()</code> says <code>defaultUnitIdentifier</code> where it said <code>unitIdentifier</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_generated_go"><a class="anchor" href="#_generated_go"></a>Generated Go</h3>
+<div class="paragraph">
+<p>The output flavor <code>configuration</code> of the Go language output writes <code>&lt;protocol&gt;_options.go</code> into the output
+directory of its execution in <code>plc4go/pom.xml</code> (Modbus: <code>plc4go/internal/modbus/modbus_options.go</code>). For each
+<code>options</code> block:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a struct <code>ModbusTcpOptions</code> with one exported field per option PLC4Go reads (comment: the name, the <code>doc</code> and
+the reason of an <code>in plc4go</code> deviation), <code>DefaultModbusTcpOptions()</code>, and
+<code>ParseModbusTcpOptions(reader *spiOptions.OptionReader) (ModbusTcpOptions, error)</code>, which reads every declared
+name through the reader and applies type, range and values with the helpers in <code>spi/options</code>
+(<code>ParseUnsigned</code>, <code>ParseSigned</code>, <code>ParseDouble</code>, <code>ParseBoolean</code>, <code>ParseChoice</code>, <code>ParseEnum</code>), and a
+<code>String()</code> that shows a <code>secret</code> option as <code>&lt;redacted&gt;</code>, so the options can be logged with <code>%v</code>, <code>%s</code> or
+<code>String()</code> (not with <code>%#v</code> or <code>encoding/json</code>, which do not call it);</p>
+</li>
+<li>
+<p><code>ModbusTcpOptionsDeclarations</code>, the table of every declared option (name, type, default, required, secret,
+and the reason when PLC4Go does not read it), used by <code>configparity</code>;</p>
+</li>
+<li>
+<p><code>ModbusTcpDefaultTransport</code> and <code>ModbusTcpDefaultPortOptions()</code>, the driver options that give the transports
+their default ports (<code>defaultTcpPort</code>, <code>defaultUdpPort</code>);</p>
+</li>
+<li>
+<p>once per file, the enums of <code>enum</code> options.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>What it replaced in <code>plc4go/internal/modbus</code>: the parsing in <code>Configuration.go</code> (<code>ParseFromOptions</code> keeps its
+signature: it creates the reader, calls <code>ParseModbusTcpOptions</code> and turns the result into <code>Configuration</code>; the
+three drivers declare the same options, which a test checks), the hard-coded default transports and <code>"502"</code> of the
+three drivers. Behaviour that is not declarative stays hand-written after the generated parse: mapping the byte
+order to <code>ByteOrder</code>, validating <code>ping-address</code> as a tag, and clamping <code>max-coils-per-request</code> and
+<code>max-registers-per-request</code> (declared as an <code>in plc4go</code> deviation).</p>
+</div>
+<div class="paragraph">
+<p>One edge changed: Go used to accept a <code>request-timeout-ms</code> up to 2<sup>32</sup>-1 ms; the declared <code>int</code> range ends at
+2<sup>31</sup>-1 ms (about 25 days), as in Java.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_tests_of_the_generators"><a class="anchor" href="#_tests_of_the_generators"></a>Tests of the generators</h3>
+<div class="paragraph">
+<p><code>code-generation/protocol-test</code> carries <code>test.options</code>, which uses every part of the format (every type, a
+<code>secret</code>, a <code>required</code> option, signed and unsigned ranges, <code>only</code>, <code>not-in</code>, <code>in</code> values and defaults,
+<code>extends</code> with <code>override</code>, and transports with and without ports and deviations). Its generated code is tested
+the way a driver uses it:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Java: <code>plc4j/utils/options-test</code> generates the classes into its <code>src/main/generated</code> (profile
+<code>update-generated-code</code>, like a driver) and tests them through <code>ConfigurationFactory</code>: a connection string,
+the defaults, a missing required option, the redaction of a secret, the annotations, the transports and ports.</p>
+</li>
+<li>
+<p>Go: the invoker project of the Go language output (<code>code-generation/language/go/src/test/resources/plc4go</code>)
+generates <code>internal/test/test_options.go</code> and runs <code>go test</code> on it: parsing, defaults, refused values, a missing
+required option, <code>String()</code>, the declaration table and the default ports. Like every code-generation IT it runs
+only when <code>skip-code-generation-tests</code> is <code>false</code> (the <code>enable-all-checks</code> profile does that).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The parser itself has unit tests in <code>protocol-base-mspec</code> (<code>OptionsParserTest</code>), one per rule it checks.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_worked_example_modbus_options"><a class="anchor" href="#_worked_example_modbus_options"></a>Worked example: <code>modbus.options</code></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The complete file for the pilot; the defaults and texts are those of the PLC4J annotations, so the generated
+tables equal today&#8217;s.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>[languages plc4j plc4go]
+
+[options modbus-tcp default-transport tcp
+    [option 'request-timeout-ms' duration default '5000' range '1..'
+        doc 'Default timeout for all types of requests.'
+    ]
+    [option 'default-unit-identifier' int default '1' range '0..255'
+        doc 'Unit-identifier or slave-id that identifies the target PLC (On RS485 multiple Modbus Devices can be listening). Defaults to 1.'
+    ]
+    [option 'ping-address' string default '4x00001:BOOL'
+        doc 'Simple address, that the driver will use to check, if the connection to a given device is active (Defaults to reading holding-register 1).'
+    ]
+    [option 'default-payload-byte-order'
+        enum ModbusByteOrder values 'BIG_ENDIAN' 'LITTLE_ENDIAN' 'BIG_ENDIAN_BYTE_SWAP' 'LITTLE_ENDIAN_BYTE_SWAP'
+        default 'BIG_ENDIAN' since '0.13.0'
+        doc 'Default encoding used for transporting register values (Defaults to BIG_ENDIAN).'
+            'Allowed values are: '
+            ' - BIG_ENDIAN'
+            ' - LITTLE_ENDIAN'
+            ' - BIG_ENDIAN_BYTE_SWAP'
+            ' - LITTLE_ENDIAN_BYTE_SWAP'
+            ''
+    ]
+    [option 'max-coils-per-request' int default '2000' range '0..65535' since '0.13.0'
+        doc 'Maximum number of coils addressable in one request (Defaults to 2000)'
+        [in plc4go reason 'uses the default for 0 and 2000 for anything above 2000, with a warning; plc4j passes the value on unchecked']
+    ]
+    [option 'max-registers-per-request' int default '125' range '0..65535' since '0.13.0'
+        doc 'Maximum number of registers addressable in one request (Defaults to 125)'
+        [in plc4go reason 'uses the default for 0 and 125 for anything above 125, with a warning; plc4j passes the value on unchecked']
+    ]
+    [option 'single-coil-write' boolean default 'false' since '1.1.0'
+        doc 'Write a single coil with function code 0x05 (write single coil) instead of 0x0F (write multiple coils), for devices that do not support 0x0F. A write of several coils still uses 0x0F (Defaults to false).'
+    ]
+
+    [transport tcp     port '502']
+    [transport tls     port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport tls-psk port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport udp     port '502']
+]
+
+// Same options as modbus-tcp; only the timeout text differs, because a serial line queues requests.
+[options modbus-rtu extends modbus-tcp default-transport serial
+    [override 'request-timeout-ms'
+        doc 'Default timeout for all types of requests. The timeout covers the full time from submission including queueing; queued requests whose remaining budget falls below a small dispatch margin (at most a quarter of the timeout, capped at 50 ms) fail fast instead of being sent.'
+    ]
+
+    [transport serial]
+    [transport tcp     port '502']
+    [transport tls     port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport tls-psk port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport udp     port '502']
+]
+
+[options modbus-ascii extends modbus-rtu default-transport serial
+    [transport serial]
+    [transport tcp     port '502']
+    [transport tls     port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport tls-psk port '802' [not-in plc4go reason 'plc4go has no TLS transport']]
+    [transport udp     port '502']
+]</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Three facts in it were fixes rather than copies, each made in its own commit before the generators: PLC4J&#8217;s RTU
+and ASCII drivers advertised port 502 for <code>tcp</code> and <code>udp</code> (<code>defaultPorts()</code>) but their transport configurations
+had no default port; the three PLC4J Modbus drivers tested <code>instanceof org.bouncycastle.tls.UDPTransport</code>, a
+class no PLC4X transport is, so their UDP transport configuration was never used; and the three PLC4Go Modbus
+drivers gave only the TCP transport its default port, not UDP. The <code>range '0..65535'</code> of the two per-request
+ceilings is what PLC4Go accepted before clamping.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_options_that_differ_today"><a class="anchor" href="#_options_that_differ_today"></a>Options that differ today</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>What the four drivers that need the format most do today (PLC4J and PLC4Go; the other languages where noted).
+Each line becomes a deviation, a fix, or a decision when the protocol is migrated.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Protocol</th>
+<th class="tableblock halign-left valign-top">Kind</th>
+<th class="tableblock halign-left valign-top">Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Modbus</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">not in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">transports <code>tls</code>, <code>tls-psk</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>max-coils-per-request</code>, <code>max-registers-per-request</code> (Go clamps); <code>single-coil-write</code>
+(Java: any other value is <code>false</code>; Go refuses it); <code>default-unit-identifier</code> above 255 and
+<code>request-timeout-ms=0</code> (Go refuses, Java accepts)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other languages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4Net also accepts <code>unit-identifier</code> and <code>request-timeout</code> and has its own
+<code>subscription-polling-interval-ms</code> (default 1000); PLC4Py reads <code>unit_identifier</code> and <code>byte_order</code> and none of the
+documented names; PLC4C reads none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">OPC UA</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>protocol-code</code>, <code>transport-code</code>, <code>transport-config</code> (PLC4J plumbing, not device settings);
+<code>message-security</code>; <code>tls.keystore-type</code>; <code>tls.trust-store-password</code>; <code>generated-key-size</code>; <code>browse-max-references-per-node</code>,
+<code>browse-max-total-nodes</code>, <code>browse-max-depth</code>; <code>subscription-queue-size</code>; <code>channel-lifetime-ms</code>,
+<code>min-channel-lifetime-ms</code>, <code>session-timeout-ms</code>, <code>handshake-timeout-ms</code>, <code>request-timeout-ms</code>; <code>endpoint-host</code>,
+<code>endpoint-port</code>; <code>encoding.receive-buffer-size</code>, <code>encoding.send-buffer-size</code>, <code>encoding.max-message-size</code>,
+<code>encoding.max-chunk-count</code> (reasons: <code>plc4go/tests/configparity</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cert-directory</code> (Go generates its certificate into a directory); <code>allow-unverified-security-policies</code>
+(Go does not verify message signatures yet)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other values</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tls.trust-store-type</code>: Java any key store type (<code>pkcs12</code> by default, <code>jks</code>, <code>pkcs11</code>, &#8230;&#8203;), Go <code>pem</code> or <code>der</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">other default</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>security-policy</code>: Java <code>Basic256Sha256</code>, Go <code>None</code>; <code>discovery</code>: Java <code>true</code>, Go <code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">name matching</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Go matches option names regardless of case</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">S7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cotp.local-device-group</code>, <code>cotp.remote-device-group</code> (Go hard-codes them);
+<code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go); <code>read-timeout-ms</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">scope</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cotp.local-rack</code>, <code>cotp.local-slot</code>, <code>cotp.remote-rack</code>, <code>cotp.remote-slot</code>: a transport option in Java,
+a driver option in Go, same names</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADS</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sourceAmsNetId</code>, <code>sourceAmsPort</code>, <code>targetAmsNetId</code>, <code>targetAmsPort</code>, <code>requestTimeoutMs</code>,
+<code>loadSymbolAndDataTypeTables</code> (old camel-case names)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>traceEnabled</code>, read by the connection, not the configuration</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>load-symbol-and-data-type-tables</code>: Go also accepts <code>1</code>, <code>t</code>, <code>0</code>, <code>f</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source-ams-net-id</code>, <code>target-ams-net-id</code>: Java converts them with an <code>AmsNetId</code> converter; see <a href="#open">Decisions and follow-ups</a></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Runtime-only options at the transport level (Java&#8217;s <code>tcp.no-delay</code>, <code>tcp.keep-alive</code>, buffer sizes, local
+address and port; Go&#8217;s <code>serial.connect-timeout-ms</code>, which Java does not declare) belong to transport
+specifications, not to these files.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="open"><a class="anchor" href="#open"></a>Decisions and follow-ups</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Decided for the pilot (Modbus, Java and Go):</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Range and boolean enforcement in Java: follow-up.</strong> <code>ConfigurationFactory</code> has no hook for either, and the
+pilot keeps the behaviour of both languages as it was. Proposed follow-up: let <code>ConfigurationFactory</code> call an
+optional <code>validate()</code> of the configuration after filling it, generate <code>validate()</code> from <code>range</code> and the boolean
+rule, and ship that as a separate, announced behaviour change (values Java accepts today would be refused).
+Then the Go clamping of <code>max-*-per-request</code> can give way to <code>range '1..2000'</code>/<code>'1..125'</code> everywhere.</p>
+</li>
+<li>
+<p><strong>Java package of the generated configuration: kept.</strong> The generated classes keep the packages and names of the
+hand-written ones (option <code>configurationPackages</code>), so no class moves.</p>
+</li>
+<li>
+<p><strong>Custom value types (ADS <code>AmsNetId</code>, Profinet&#8217;s device and GSD converters): planned.</strong> A type <code>custom NAME</code>,
+parsed by a hand-written helper per language as <code>[manual]</code> fields are in the mspec (<code>StaticHelper</code>), added when
+ADS is migrated.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Later, not part of the pilot:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Docs availability column.</strong> Generate the website tables from the specification (a small generator in
+<code>code-generation</code>) and add a column per language; until then the Java generator writes deviations into the
+description.</p>
+</li>
+<li>
+<p><strong>Options under a prefix and old spellings.</strong> S7 needs driver options under its transport&#8217;s prefix
+(<code>cotp.remote-slot</code>), OPC UA a group of options under a prefix (<code>encoding.*</code>), ADS the old camel-case names Go
+still accepts. Each is added to the format, the parser and both generators by the protocol that is migrated with
+it, so the format never describes what no generator does.</p>
+</li>
+<li>
+<p><strong>Transport specifications.</strong> The same format, one file per transport (<code>tcp.options</code>, <code>serial.options</code>), once
+two protocols are migrated; until then transports keep their Java configuration classes and Go its
+hand-written parsing.</p>
+</li>
+<li>
+<p><strong><code>configparity</code> after the migration.</strong> For a migrated protocol it already compares Go with the generated
+declaration table; the Java scraping (which now includes the generated classes) can go once no protocol is
+left unmigrated.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+  -->
+<footer class="container-flex footer col-6" style="text-align:center;">
+    <div class="col"></div>
+    <div class="col-6">
+    Copyright &#169; 2017-2026 <a href="https://www.apache.org/">The Apache Software Foundation.</a> All rights reserved.<br/>
+    Apache PLC4X, PLC4X, Apache, the Apache feather logo, and the Apache PLC4X project logo are either registered
+    trademarks or trademarks of The Apache Software Foundation in the United States and other countries. All other marks
+    mentioned may be trademarks or registered trademarks of their respective owners.
+    <br/>
+    </div>
+    <div>Home screen image taken from <a
+        href="https://flic.kr/p/chEftd">Flickr</a>, "Tesla Robot Dance" by Steve Jurvetson, licensed
+        under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0 Generic</a>, image cropped
+        and blur effect added.
+    </div>
+    <div class="col"></div>
+</footer>
+<script id="site-script" src="../../../../../_/js/site.js" data-ui-root-path="../../../../../_"></script>
+<script async src="../../../../../_/js/vendor/highlight.js"></script>
+<script src="../../../../../_/js/vendor/lunr.js"></script>
+<script src="../../../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../../../.." data-snippet-length="100" data-stylesheet="../../../../../_/css/search.css"></script>
+<script async src="../../../../../search-index.js"></script>
+  </body>
+</html>

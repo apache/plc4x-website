@@ -401,6 +401,9 @@
     <a class="nav-link" href="../../developers/code-gen/protocol/mspec.html">The MSpec format</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../developers/code-gen/protocol/options.html">The options specification</a>
+  </li>
+  <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../../developers/code-gen/language/freemarker.html">Apache Freemarker</a>
   </li>
   <li class="nav-item" data-depth="3">
@@ -563,7 +566,7 @@ against.</p>
 <p><code>read</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Java only. Reads the full range of supported PLC4X data types, in single and bulk requests.</p>
+<p>Reads the full range of supported PLC4X data types, in single and bulk requests. The Go driver reads values of the simple types, with security policy None.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -572,7 +575,7 @@ against.</p>
 <p><code>write</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Java only. Writes the full range of supported PLC4X data types, in single and bulk requests.</p>
+<p>Writes the full range of supported PLC4X data types, in single and bulk requests. The Go driver writes scalar values and arrays of the simple types, with security policy None.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -652,7 +655,7 @@ messages - a request or response that exceeds one chunk is discarded.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>opcua:tcp://127.0.0.1:12686?discovery=true&amp;username=admin&amp;password=password</pre>
+<pre>opcua:tcp://127.0.0.1:12686?server-certificate-file=server.der&amp;username=admin&amp;password=password</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -767,12 +770,20 @@ messages - a request or response that exceeds one chunk is discarded.</p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Controls the feature of the discovery endpoint of an OPC UA server which every server<br>
-will propagate over an '&lt;address&gt;/discovery' endpoint. The most common issue here is that most servers are not correctly<br>
-configured and propagate the wrong external IP or URL address. If that is the case you can disable the discovery by<br>
-configuring it with a <code>false</code> value.<br>
+<p>Whether the driver asks the server for its endpoints (GetEndpoints, sent to the endpoint of the<br>
+connection string) before it creates the session. Only used with a security policy other than <code>NONE</code>;<br>
+with <code>NONE</code> there is no discovery. The secure channel is opened to the certificate of<br>
+<code>server-certificate-file</code>, the endpoints are requested on that channel, and one of them has to have<br>
+the configured security policy and message security and name that certificate; the session is<br>
+then created on the same channel. Without <code>server-certificate-file</code> the connection fails: the<br>
+certificate would have to come from the server it is meant to authenticate.<br>
 <br>
-The discovery phase is always conducted using <code>NONE</code> security policy.</p>
+With <code>false</code> the driver opens the secure channel and creates the session directly, and makes the<br>
+same checks on the endpoints of the CreateSession response, where an endpoint may also name no<br>
+certificate. A security policy other than <code>NONE</code><br>
+needs <code>server-certificate-file</code> either way. A server that advertises a host name or port other than<br>
+the one connected to is matched with <code>endpoint-host</code> and <code>endpoint-port</code>, with or without<br>
+discovery.</p>
 </div></div></td>
 </tr>
 <tr>

@@ -401,6 +401,9 @@
     <a class="nav-link" href="../../developers/code-gen/protocol/mspec.html">The MSpec format</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../developers/code-gen/protocol/options.html">The options specification</a>
+  </li>
+  <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../../developers/code-gen/language/freemarker.html">Apache Freemarker</a>
   </li>
   <li class="nav-item" data-depth="3">
@@ -792,7 +795,8 @@ registered by scanning the driver assembly (or registering the driver explicitly
 than being picked up automatically, and they have seen less field use.</p>
 </li>
 <li>
-<p><strong>OPC-UA</strong> (Go) reads, writes and subscribes over an unencrypted channel, but that is where it ends:
+<p><strong>OPC-UA</strong> (Go) connects, reads and writes scalar values and closes over an unencrypted channel
+(tested against the Eclipse Milo server), but that is where it ends: subscriptions do not work yet,
 only <code>securityPolicy=None</code> actually works, a <code>username</code> login needs a trusted server certificate
 (<code>tls.trust-store</code> or <code>server-certificate-file</code>, PEM or DER) or <code>allow-insecure-credentials=true</code>,
 browsing is not implemented, and messages are not

@@ -401,6 +401,9 @@
     <a class="nav-link" href="../../developers/code-gen/protocol/mspec.html">The MSpec format</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../developers/code-gen/protocol/options.html">The options specification</a>
+  </li>
+  <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../../developers/code-gen/language/freemarker.html">Apache Freemarker</a>
   </li>
   <li class="nav-item" data-depth="3">
@@ -629,6 +632,13 @@ does not need to be given. <code>target-ams-net-id</code>, <code>target-ams-port
 <div class="content">
 <pre>ads:tcp://192.168.23.20:48898?target-ams-port=851&amp;source-ams-port=65534&amp;source-ams-net-id=192.168.23.220.1.1&amp;target-ams-net-id=192.168.23.20.1.1</pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Both drivers connect to TwinCAT 2 and TwinCAT 3 devices. A device whose device info reports
+major version 2 is treated as TwinCAT 2: it has no online change counter, so a new program is
+noticed through the symbol version alone, and the primitive types it leaves out of its data
+type table (<code>INT16</code> for <code>INT</code> and the like) are filled in by the driver. The PLC runtime of
+TwinCAT 2 is usually at AMS port 801.</p>
 </div>
 </div>
 </div>
