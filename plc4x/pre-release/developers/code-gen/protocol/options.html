@@ -967,8 +967,9 @@ default must contain the shared default.</p>
 language the option is not in.</p>
 </li>
 <li>
-<p>Names are matched exactly. Two drivers in Go (OPC UA, BACnet) match option names regardless of case today;
-when they are generated, that becomes an <code>in</code> deviation of the <code>options</code> block with its reason, or goes.</p>
+<p>Names are matched exactly. One driver in Go (OPC UA) matches option names regardless of case today; when it
+is generated, that becomes an <code>in</code> deviation of the <code>options</code> block with its reason, or goes (BACnet/IP did
+the same and matches as written since it is generated).</p>
 </li>
 </ul>
 </div>
@@ -1641,13 +1642,6 @@ refuses a value outside when it parses the connection string, PLC4J when it conn
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">UMAS</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">nobody reads</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>browser-generate-array-nodes</code> (default <code>true</code>): declared <code>not-in plc4go</code>; PLC4J&#8217;s browser
-does not read it either and, like PLC4Go&#8217;s, lists an array as one item with its <code>ArrayInfo</code>. Implementing the
-element nodes in both, or dropping the option, is open</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>unit-identifier</code> (0..255), <code>max-frame-size</code> (4..65535; below 4 PLC4J fails the handshake),
 <code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
@@ -1678,23 +1672,12 @@ not set the PCI up (declared <code>not-in plc4j</code>). <code>traceEnabled</cod
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">other default</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>srchk</code>: <code>true</code> in PLC4Go, which switches checksums on when it connects; <code>false</code> in PLC4J, where
-the option says how the PCI was set up and a PCI out of reset sends none (declared <code>in plc4j default 'false'</code>)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the field names PLC4Go read before (<code>Srchk</code>, <code>MonitoredApplication1</code>, &#8230;&#8203;; a one-word name in
-any case, <code>srchk</code>, <code>SRCHK</code>), values <code>1</code>/<code>t</code>/<code>0</code>/<code>f</code> and other spellings <code>strconv.ParseBool</code> took for the booleans, and
-application numbers in hex (<code>0x38</code>) or octal: kept by hand with a deprecation warning. When both are given, what
-won before wins: the old name over a new one PLC4Go did not read (<code>LocalSal</code> over <code>local-sal</code>), any other case of a
-name over the field&#8217;s own spelling (<code>monitor</code>, <code>MONITOR</code> over <code>Monitor</code>)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">PLC4J accepted <code>srchk</code> and parsed without checksums whatever it said; it reads it now</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>srchk</code> has one default, <code>true</code>, in both: PLC4Go switches checksums on when it connects; PLC4J, which
+does not set the PCI up, reads and writes checksums unless the connection string says <code>srchk=false</code> (a PCI out
+of reset sends none). PLC4J accepted <code>srchk</code> and parsed without checksums whatever it said. The names and values
+PLC4Go took before the specification (<code>Srchk</code>, <code>LocalSal</code>, <code>1</code>/<code>t</code> for a boolean, an application in hex) are
+gone: an old name is an unknown option, an old value is refused</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">BACnet/IP</p></td>
@@ -1704,26 +1687,26 @@ name over the field&#8217;s own spelling (<code>monitor</code>, <code>MONITOR</c
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>local-port</code> (the UDP port the driver binds, default 47808; declared <code>only plc4go</code>) and the options of
-a driver that sends requests (<code>max-apdu-length-accepted</code>, <code>segmentation-supported</code>, <code>max-segments-accepted</code>,
-<code>apdu-retries</code>, <code>cov-lifetime-seconds</code>, <code>discovery-timeout-seconds</code>, <code>remote-network</code>, <code>remote-address</code>,
-<code>peer-max-apdu-length-accepted</code>, <code>peer-segmentation-supported</code>; declared <code>not-in plc4j</code>: PLC4J&#8217;s driver is a
-passive listener). <code>local-device-id</code>, <code>local-network-number</code>, <code>vendor-id</code>, <code>foreign-device-bbmd</code>,
-<code>foreign-device-ttl</code>, <code>apdu-timeout-ms</code> and <code>static-devices</code> are declared and read by PLC4Go but not used yet;
-their descriptions say so. <code>traceEnabled</code>, as in every PLC4Go driver</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the options of a driver that sends requests (<code>max-apdu-length-accepted</code>, <code>segmentation-supported</code>,
+<code>max-segments-accepted</code>, <code>apdu-timeout-ms</code>, <code>apdu-retries</code>, <code>cov-lifetime-seconds</code>, <code>discovery-timeout-seconds</code>,
+<code>remote-network</code>, <code>remote-address</code>, <code>peer-max-apdu-length-accepted</code>, <code>peer-segmentation-supported</code>; declared
+<code>not-in plc4j</code>: PLC4J&#8217;s driver is a passive listener). <code>traceEnabled</code>, as in every PLC4Go driver</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">aliases in Go</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the field names PLC4Go read before, in any case (<code>LocalDeviceId</code>, <code>localdeviceid</code>,
-<code>ForeignDeviceBBMD</code>, &#8230;&#8203;), and numbers in hex (<code>0x4D4D</code>) or octal: kept by hand with a deprecation warning, the
-old name winning when both are given. The declared names are matched as written</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">transport</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the UDP port the driver binds is the transport&#8217;s <code>udp.local-port</code> in both (PLC4Go had a driver
+option <code>local-port</code>); the default differs: PLC4Go binds 47808, where BACnet devices answer, PLC4J the
+transport&#8217;s default, an ephemeral port</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">PLC4Go refuses a bad value (it took the defaults for every option before) and a segmentation it does
-not know; discovery hands out <code>remote-network</code> and <code>remote-address</code> for a routed device</p></td>
+not know; discovery hands out <code>remote-network</code> and <code>remote-address</code> for a routed device. The names PLC4Go took
+before the specification (<code>LocalDeviceId</code>, <code>ApduTimeoutMs</code>, any case) and numbers in hex or octal are gone, and
+so are the options it read without using them (<code>local-device-id</code>, <code>local-network-number</code>, <code>vendor-id</code>,
+<code>foreign-device-bbmd</code>, <code>foreign-device-ttl</code>, <code>static-devices</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">IEC 60870-5-104</p></td>

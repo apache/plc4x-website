@@ -629,6 +629,12 @@ than enumerating objects on one.</p>
 <pre>bacnet-ip:udp://192.168.178.101:47808</pre>
 </div>
 </div>
+<div class="paragraph">
+<p>The local UDP port the driver binds is the transport&#8217;s option <code>udp.local-port</code>. The Go driver binds 47808, the
+port BACnet devices send their answers and notifications to, unless <code>udp.local-port</code> names another (<code>0</code> binds an
+ephemeral port, for several connections in one process); the Java driver binds what <code>udp.local-port</code> says, by
+default an ephemeral port.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
