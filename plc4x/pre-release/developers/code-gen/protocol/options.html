@@ -758,7 +758,8 @@ written one line per string; the table shows each line on its own line.</p></td>
 <div class="sect2">
 <h3 id="types"><a class="anchor" href="#types"></a>Types and value spelling</h3>
 <div class="paragraph">
-<p>The value spelling is meant to be the same in every language. The generated Go parser enforces it; the generated Java does not yet (see below).</p>
+<p>The value spelling is the same in every language, and PLC4J and PLC4Go refuse the same values: the generated Go
+parser and, for the generated Java, <code>ConfigurationFactory</code> (see <a href="#java-values">[java-values]</a>).</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -830,26 +831,47 @@ with <code>values</code>, the value as the specification writes it</p></td>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The Java field and its docs column are what the drivers and the website have today, so generating them changes
-neither. Two rules close gaps that exist between the languages today:</p>
+<p>The Java field and its docs column are what the drivers and the website had before, so generating them changed
+neither.</p>
+</div>
+<div id="java-values" class="paragraph">
+<p><strong>What a value has to be, in Java and Go alike.</strong> Every field generated from a specification carries
+<code>@Specified</code>, with the <code>range</code> (<code>min</code>, <code>max</code>) and the <code>values</code> PLC4J reads the option with, and
+<code>ConfigurationFactory</code> reads such a field as Go&#8217;s <code>spi/options</code> reads the option, with the same rule:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Booleans.</strong> Java&#8217;s <code>ConfigurationFactory</code> uses <code>Boolean.parseBoolean</code>, so <code>single-coil-write=yes</code> silently means
-<code>false</code>; Go&#8217;s Modbus driver refuses it and Go&#8217;s ADS driver (<code>strconv.ParseBool</code>) takes it as an error but
-accepts <code>1</code> and <code>t</code>. The specification says: <code>true</code>/<code>false</code>, any case, nothing else.</p>
+<p><code>boolean</code>: <code>true</code> or <code>false</code> in any case, nothing else. Before, Java used <code>Boolean.parseBoolean</code>, so
+<code>single-coil-write=yes</code> or <code>=1</code> silently meant <code>false</code>.</p>
 </li>
 <li>
-<p><strong>Ranges.</strong> Go refuses a unit identifier above 255 and a timeout of 0; Java takes both.</p>
+<p><code>int</code>, <code>long</code>, <code>duration</code>: ASCII digits, from the start to the end of the range (without a range, the 32- or
+64-bit type); a sign only where the range allows a negative value, as Go&#8217;s <code>strconv.ParseUint</code> and <code>ParseInt</code>
+read them. Before, Java took any 32-bit number (a unit identifier of 300, a timeout of 0), a <code>+</code> and any
+Unicode digit.</p>
+</li>
+<li>
+<p><code>double</code>: digits with an optional fraction and sign; no exponent, <code>NaN</code> or <code>Infinity</code>, and not too large for a
+double.</p>
+</li>
+<li>
+<p><code>string</code> with <code>values</code>: one of them in any case, stored as the specification writes it (<code>connection-type=raw</code>
+is <code>RAW</code>); <code>enum</code>: one of its values exactly as written (before: <code>Enum.valueOf</code>, which also took a constant
+of the Java enum the specification does not list).</p>
+</li>
+<li>
+<p>An empty value (<code>?name=</code> or <code>?name</code>) is no value, so the default, as in Go; Java failed with a
+<code>NullPointerException</code> before (for every option, not only those of a specification).</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Until <code>ConfigurationFactory</code> enforces both (see <a href="#open">Decisions and follow-ups</a>), the Java generator cannot: the generated Java parses as
-today, and the gap belongs to the generator, not to any one option, so it is stated here once rather than as a
-deviation on every option. The docs tables do not show ranges yet; that comes with tables generated from the
-specification (<a href="#open">Decisions and follow-ups</a>).</p>
+<p>A value that breaks the rule fails <code>getConnection</code> with a <code>PlcConnectionException</code> before a transport is created:
+<code>Option 'default-unit-identifier' must be a whole number from 0 to 255, but was '256'</code>, the same information as
+Go&#8217;s <code>default-unit-identifier must be a whole number from 0 to 255. Was 256</code> (a <code>secret</code> value is shown as
+<code>&lt;redacted&gt;</code>). Hand-written configuration classes (transports, OPC UA) read their options as before. The docs
+tables do not show ranges yet; that comes with tables generated from the specification (<a href="#open">Decisions and follow-ups</a>).</p>
 </div>
 <div class="paragraph">
 <p><strong>Enums.</strong> <code>enum T</code> names a type.</p>
@@ -934,9 +956,8 @@ where PLC4J takes a key store). The other languages treat it as <code>not-in</co
 other allowed values (of an <code>enum</code> or a <code>string</code> with <code>values</code>), another default, or, with neither, a behaviour
 difference users should know of (Go&#8217;s Modbus driver lowers an oversized <code>max-coils-per-request</code> to 2000 instead
 of passing it on). The generated code of that language uses its values and its default: Java in the
-<code>@&#8230;&#8203;DefaultValue</code> and, for an enum, the <code>&#8230;&#8203;_VALUES</code> list (Java does not check the values of a string, so
-<code>in plc4j values</code> on a string has no effect there yet), Go in the default, the parser, the enum constants and
-the declaration table.</p>
+<code>@&#8230;&#8203;DefaultValue</code>, the <code>values</code> of its <code>@Specified</code> and, for an enum, the <code>&#8230;&#8203;_VALUES</code> list, Go in the default,
+the parser, the enum constants and the declaration table.</p>
 </dd>
 </dl>
 </div>
@@ -989,7 +1010,18 @@ declare" is checked by tests, and the generated code is made the only way in:</p
 <li>
 <p><strong>Java</strong>: <code>ConfigurationFactory</code> only fills annotated fields, and for a protocol with an <code>.options</code> file the
 annotated classes are generated. <code>plc4go/tests/configparity</code> reads the generated classes as well as the
-hand-written ones, and fails when a migrated driver has a <code>@ConfigurationParameter</code> under <code>src/main/java</code>.</p>
+hand-written ones, and fails when a migrated driver has a <code>@ConfigurationParameter</code> under <code>src/main/java</code>.
+Each migrated driver&#8217;s <code>&lt;Driver&gt;SpecifiedOptionsTest</code> hands its generated classes to <code>SpecifiedOptionsTester</code>
+(<code>plc4j/utils/test-utils</code>), which derives the cases from the <code>@Specified</code> annotations (the ends of a range and
+one past each, a sign, blanks, an exponent, <code>1</code> and <code>yes</code> for a boolean, a value in another case, an empty
+value) and fails when <code>ConfigurationFactory</code> takes what it should refuse or the other way round, or when a
+generated option has no <code>@Specified</code>; a new option is covered without a new test.</p>
+</li>
+<li>
+<p><strong>Java and Go read the same values</strong>: <code>configparity&#8217;s `TestASpecifiedOptionTakesTheSameValuesInBothBindings</code>
+reads the <code>@Specified</code> range and values of every generated Java option PLC4Go reads, derives the same cases and
+offers each to the PLC4Go driver: a value one binding takes and the other refuses fails the test, unless it is
+listed in <code>goAlsoTakes</code> with its reason (the old spellings PLC4Go still reads with a deprecation warning).</p>
 </li>
 <li>
 <p><strong>Go</strong>: the generated parser reads through <code>spi/options.OptionReader</code>, like the hand-written ones did. The
@@ -1118,7 +1150,8 @@ keeps showing them as <code>STRUCT</code>.</p>
 <p><code>&lt;Code&gt;Configuration implements Configuration</code> (<code>ModbusTcpConfiguration</code>): one field per option in file
 order, with the annotations the hand-written classes had (<code>@ConfigurationParameter</code>, <code>@Description</code> with the
 <code>doc</code> lines joined by line breaks, the <code>@&#8230;&#8203;DefaultValue</code> of the type, <code>@Required</code>, <code>@Secret</code>, <code>@Since</code>),
-getters (<code>is&#8230;&#8203;</code> for booleans), setters and a <code>toString()</code> that renders <code>secret</code> fields as <code>&lt;redacted&gt;</code>. The
+<code>@Specified</code> with the range and values PLC4J reads it with (<a href="#java-values">[java-values]</a>), getters (<code>is&#8230;&#8203;</code> for booleans),
+setters and a <code>toString()</code> that renders <code>secret</code> fields as <code>&lt;redacted&gt;</code>. The
 field is the option name in lower camel case, without the <code>-ms</code> of a duration (<code>request-timeout-ms</code> →
 <code>requestTimeout</code>, <code>getRequestTimeout()</code>), so the getters stay what they were. For an <code>enum</code> option it also
 carries the list of values (<code>DEFAULT_PAYLOAD_BYTE_ORDER_VALUES</code>).</p>
@@ -1298,7 +1331,10 @@ the way a driver uses it:</p>
 <li>
 <p>Java: <code>plc4j/utils/options-test</code> generates the classes into its <code>src/main/generated</code> (profile
 <code>update-generated-code</code>, like a driver) and tests them through <code>ConfigurationFactory</code>: a connection string,
-the defaults, a missing required option, the redaction of a secret, the annotations, the transports and ports.</p>
+the defaults, a missing required option, the values it refuses (with Go&#8217;s), the values of an <code>in plc4j</code>
+deviation, the redaction of a secret, the annotations, the transports and ports. <code>ConfigurationGeneratorTest</code>
+(<code>code-generation/language/java</code>, run with the profile <code>update-generated-code</code>) checks the <code>@Specified</code> the
+generator writes.</p>
 </li>
 <li>
 <p>Go: the invoker project of the Go language output (<code>code-generation/language/go/src/test/resources/plc4go</code>)
@@ -1463,9 +1499,9 @@ Each line becomes a deviation, a fix, or a decision when the protocol is migrate
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">behaves differently</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>max-coils-per-request</code>, <code>max-registers-per-request</code> (Go clamps); <code>single-coil-write</code>
-(Java: any other value is <code>false</code>; Go refuses it); <code>default-unit-identifier</code> above 255 and
-<code>request-timeout-ms=0</code> (Go refuses, Java accepts)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>max-coils-per-request</code>, <code>max-registers-per-request</code> (Go clamps). Both refuse a
+<code>single-coil-write</code> other than <code>true</code>/<code>false</code>, a <code>default-unit-identifier</code> above 255 and <code>request-timeout-ms=0</code>
+(PLC4J took them before 1.1.0, see <a href="#java-values">[java-values]</a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -1511,7 +1547,7 @@ change-of-state subscription every 1000 ms without an option, PLC4Go has no Modb
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">S7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">only Java</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (no S7-H in Go, .NET or C; declared <code>not-in</code>).
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ha-heartbeat-interval-ms</code>, <code>ha-failover-timeout-ms</code> (from 1; no S7-H in Go, .NET or C; declared <code>not-in</code>).
 Go read neither device group nor <code>read-timeout-ms</code> before <code>s7.options</code>; it reads all three now</p></td>
 </tr>
 <tr>
@@ -1541,8 +1577,8 @@ keeps the UserData services with <code>ANY</code> (declared <code>in plc4net</co
 holds it) and ask for that size minus 16 bytes; above 8192 Go finds no TPDU size and Java takes 8192, and an
 explicit <code>cotp.tpdu-size</code> (Java only) keeps <code>pdu-size</code> as it is (declared <code>in plc4go</code>); .NET asks for the same PDU
 length, but its COTP transport always asks for a TPDU of 1024 bytes (declared <code>in plc4net</code>); the default transport is <code>cotp</code> in Java and <code>tcp</code> in Go (declared <code>in plc4go
-default-transport</code>); ranges (<code>pdu-size</code> and the <code>max-amq-*</code> above 65535, <code>read-timeout-ms=0</code>) are refused by Go
-only, as for Modbus</p></td>
+default-transport</code>); ranges (<code>pdu-size</code> and the <code>max-amq-*</code> above 65535, <code>read-timeout-ms=0</code>) are refused by both
+(PLC4J took them before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -1561,10 +1597,9 @@ camel-case one winning when both are given, as before</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>backplane</code>, <code>slot</code> (-128..127), <code>connection-serial-number</code> (0..65535), <code>request-timeout-ms</code> (from 1;
-PLC4J fails every request at once with 0): PLC4Go refuses a value outside,
-PLC4J takes it and casts it to the field it travels in, or fails when that is written (the generated Java does not
-enforce ranges yet)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>backplane</code>, <code>slot</code> (-128..127), <code>connection-serial-number</code> (0..65535), <code>request-timeout-ms</code> (from 1):
+both refuse a value outside (PLC4J took it before 1.1.0 and cast it to the field it travels in, and failed every
+request at once with a timeout of 0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -1592,13 +1627,14 @@ deprecation warning</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>group-address-num-levels</code> (1..3), <code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J
-takes it (the generated Java does not enforce ranges yet)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>group-address-num-levels</code> (1..3), <code>request-timeout-ms</code> (from 1): both refuse a value outside (PLC4J
+took it before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">aligned</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> is read in any case in both (PLC4J failed on lower case); <code>nat-mode</code>, which only PLC4Go
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>connection-type</code> is read in any case in both and kept as specified (PLC4J failed on lower case, and
+refused an unknown one only when it connected); <code>nat-mode</code>, which only PLC4Go
 had, is in PLC4J too; PLC4Go refuses values it used to replace by the default, and takes only <code>true</code>/<code>false</code> for
 <code>nat-mode</code></p></td>
 </tr>
@@ -1625,15 +1661,14 @@ so <code>0001</code> is accepted only by PLC4Go)</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>target-ams-port</code>, <code>source-ams-port</code> (0..65535), <code>max-data-type-table-depth</code> (1..65535),
-<code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
-ranges yet)</p></td>
+<code>request-timeout-ms</code> (from 1): both refuse a value outside (PLC4J took it before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SLMP</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>monitoring-timer</code> (0..65535, the 16-bit field of the 3E frame), <code>request-timeout-ms</code> (from 1): PLC4Go
-refuses a value outside when it parses the connection string, PLC4J when it connects
-(<code>SlmpConnection.validateConfiguration</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>monitoring-timer</code> (0..65535, the 16-bit field of the 3E frame), <code>request-timeout-ms</code> (from 1): both
+refuse a value outside when they read the connection string (before 1.1.0 PLC4J refused it only when it connected;
+<code>SlmpConnection</code> still checks a configuration built in code, whose setters check nothing)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -1643,9 +1678,8 @@ refuses a value outside when it parses the connection string, PLC4J when it conn
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">UMAS</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>unit-identifier</code> (0..255), <code>max-frame-size</code> (4..65535; below 4 PLC4J fails the handshake),
-<code>request-timeout-ms</code> (from 1): PLC4Go refuses a value outside, PLC4J takes it (the generated Java does not enforce
-ranges yet)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>unit-identifier</code> (0..255), <code>max-frame-size</code> (4..65535), <code>request-timeout-ms</code> (from 1): both refuse a
+value outside (PLC4J took it before 1.1.0, and failed the handshake with a <code>max-frame-size</code> below 4)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
@@ -1655,13 +1689,13 @@ ranges yet)</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">AB-ETH</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>station</code> (0..255, the DF1 destination address), <code>request-timeout-ms</code> (from 1): PLC4Go refuses a
-value outside, PLC4J takes it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>station</code> (0..255, the DF1 destination address), <code>request-timeout-ms</code> (from 1): both refuse a value
+outside (PLC4J took it before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Firmata</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1): PLC4Go refuses 0, PLC4J takes it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1): both refuse 0 (PLC4J took it before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">C-Bus</p></td>
@@ -1677,7 +1711,8 @@ not set the PCI up (declared <code>not-in plc4j</code>). <code>traceEnabled</cod
 does not set the PCI up, reads and writes checksums unless the connection string says <code>srchk=false</code> (a PCI out
 of reset sends none). PLC4J accepted <code>srchk</code> and parsed without checksums whatever it said. The names and values
 PLC4Go took before the specification (<code>Srchk</code>, <code>LocalSal</code>, <code>1</code>/<code>t</code> for a boolean, an application in hex) are
-gone: an old name is an unknown option, an old value is refused</p></td>
+gone: an old name is an unknown option, an old value is refused. Both take only <code>true</code>/<code>false</code> for <code>srchk</code> (PLC4J
+read anything else as <code>false</code> before 1.1.0)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">BACnet/IP</p></td>
@@ -1717,8 +1752,8 @@ eighth frame)</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ranges</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1), <code>ack-threshold</code> (1..32767): PLC4Go refuses a value outside, PLC4J takes it
-(the generated Java does not enforce ranges yet)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>request-timeout-ms</code> (from 1), <code>ack-threshold</code> (1..32767): both refuse a value outside (PLC4J took it
+before 1.1.0)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1738,11 +1773,12 @@ specifications, not to these files.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Range and boolean enforcement in Java: follow-up.</strong> <code>ConfigurationFactory</code> has no hook for either, and the
-pilot keeps the behaviour of both languages as it was. Proposed follow-up: let <code>ConfigurationFactory</code> call an
-optional <code>validate()</code> of the configuration after filling it, generate <code>validate()</code> from <code>range</code> and the boolean
-rule, and ship that as a separate, announced behaviour change (values Java accepts today would be refused).
-Then the Go clamping of <code>max-*-per-request</code> can give way to <code>range '1..2000'</code>/<code>'1..125'</code> everywhere.</p>
+<p><strong>Range and boolean enforcement in Java: done in 1.1.0.</strong> The pilot kept the behaviour of both languages; since
+then the generator writes <code>@Specified</code> on every option and <code>ConfigurationFactory</code> enforces it
+(<a href="#java-values">[java-values]</a>), an incompatible change announced in <code>RELEASE_NOTES</code>. The rule lives in the annotation rather
+than in a generated <code>validate()</code>, so <code>ConfigurationFactory</code> reads the value once, with the option&#8217;s name and
+prefix at hand for the message, and a configuration class without the annotation is read as before. Open: the Go
+clamping of <code>max-*-per-request</code> can now give way to <code>range '1..2000'</code>/<code>'1..125'</code> everywhere.</p>
 </li>
 <li>
 <p><strong>Java package of the generated configuration: kept.</strong> The generated classes keep the packages and names of the

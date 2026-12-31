@@ -590,10 +590,9 @@
 <p><code>subscribe</code></p>
 </div></div></td>
 <td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p>Subscribes to a symbolic handle resolved on the device. Works whether or not
-<code>load-symbol-and-data-type-tables</code> is enabled. The Go driver resolves a symbolic address
-against the symbol table instead, so with the option disabled it subscribes to direct
-addresses only.</p>
+<p>Subscribes to one or more tags, addressed directly, as a string, or symbolically. A symbolic
+address is resolved against the symbol table, as for a read, so with
+<code>load-symbol-and-data-type-tables</code> disabled only direct addresses can be subscribed to.</p>
 </div></div></td>
 </tr>
 <tr>
@@ -995,13 +994,17 @@ indices appearing at any position of the path, not only at the end:</p>
 </div>
 </div>
 <div class="paragraph">
+<p>TwinCAT 3 names a global variable after its global variable list (<code>GVL.counter</code>). TwinCAT 2
+names it with a leading dot and no list name (<code>.ISAYAC</code>, <code>.CURRENTPASSWORDS[1]</code>,
+<code>.GLOBALSTRUCT.MEMBER</code>); the address keeps that dot, as the device&#8217;s symbol table does.</p>
+</div>
+<div class="paragraph">
 <p>Symbolic addresses are resolved against the symbol- and data-type-table, so they require
 <code>load-symbol-and-data-type-tables</code> to be enabled (the default). With that option disabled the
 tables are never fetched and a symbolic address is rejected with an error saying so - use a
-direct address instead. Subscriptions are the exception: they resolve symbol handles on the
-device and work either way. Only the last dimension of a selection may be a range; an
-interior segment may only carry a bare index, since a range there would name several
-disjoint elements at once rather than one contiguous read.</p>
+direct address instead. This holds for subscriptions as well. Only the last dimension of a
+selection may be a range; an interior segment may only carry a bare index, since a range there
+would name several disjoint elements at once rather than one contiguous read.</p>
 </div>
 <div class="admonitionblock caution">
 <table>
@@ -1015,7 +1018,8 @@ decimal digits; Go&#8217;s port dropped that cap, so an address with more digits
 value could ever need still matches the Go pattern and is rejected only later, if at all -
 for example <code>0x123456789/0:BOOL</code> is accepted by Go but rejected by Java. Separately, Java
 requires a symbolic address&#8217;s path to be a dotted run of identifier segments
-(<code>[a-zA-Z_]\w*</code>, each optionally followed by bracketed indices); Go&#8217;s pattern accepts
+(<code>[a-zA-Z_]\w*</code>, each optionally followed by bracketed indices), optionally after one leading
+dot; Go&#8217;s pattern accepts
 anything containing no <code>[</code> as the symbol name - punctuation, spaces, a leading digit,
 anything - so for example <code>foo-bar</code> is accepted by Go but rejected by Java. This page
 documents the Java syntax; consult the Go driver&#8217;s own source for what it accepts.
@@ -1178,6 +1182,10 @@ device&#8217;s data-type table, so a symbolic address is not restricted to this 
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>MAIN.g_arr[1..8]</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">elements 1 to 8 of a symbolic array</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.ISAYAC</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a global variable of a TwinCAT 2 program</p></td>
 </tr>
 </tbody>
 </table>
